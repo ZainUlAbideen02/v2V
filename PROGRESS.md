@@ -62,3 +62,7 @@ Exercise two real concurrent directions over loopback. See [commands and gaps](r
 ## 2026-12-22 UTC · Phase 10
 
 Launch a local silent browser client with real captions. See [commands and gaps](reports/phase-10/README.md).
+
+## 2026-12-22 UTC · Phase 11
+
+Validate shared fan-out with four clients and simulated listeners. See [commands and gaps](reports/phase-11/README.md).
