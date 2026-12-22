@@ -42,3 +42,7 @@ Resumed phase-4/incremental-mt from the previous session at 2774aaf. Preserved t
 ## 2026-12-22 UTC · Phase 5
 
 Created phase-5/streaming-tts from 52ef5aa. Reused the approved wheel. Verified engine and data hashes, exact profile selection and PCM callbacks. Three profiles loaded despite missing dictionaries. Excluded those routes explicitly. Added generation checks and shutdown handling after the first run and preserved the earlier private traces. The [final protocol](reports/phase-5/README.md) verified 125 files and the separate quick report. Both paced runs exposed about 8.5 seconds of text scheduling delay. Added a fresh-run option for the MT diagnostic to avoid a circular dependency on an existing summary. All three component reports verified offline. Native suite passed 128 ordinary and four opt-in integration tests. No microphone, speaker, system changes or new installations. Stop for review before Phase 6.
+
+## 2026-12-22 UTC · Phase 6
+
+Connect causal local replay and deny live delivery. See [commands and gaps](reports/phase-6/README.md).

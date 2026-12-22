@@ -13,3 +13,6 @@ Treat every pilot language as an example. Build general capability discovery for
 Phase 2 tooling and the text pilot were accepted at 26017e7. Development speech is provisional. Keep official test data out of benchmarks, demonstrations and tuning. Historical evidence must be verified at its measured revision. Keep weights, machine-local traces and speech under ignored models/ or private/. No microphone or playback without deliberate consent. Phases 3 through 5 are authorized as separate components. Stop for review before Phase 6.
 
 The Phase 3–5 component checkpoints await independent review. Coordinate checkout handoff first. See reports/COMPONENTS.md. Keep private traces and WAVs local. The main translation pilots waited until the end and an experimental punctuation rule contradicted a previous commit. Do not enable live output on this evidence. Phase 6 remains on hold.
+
+## Superseding review · 2026-12-22 UTC
+Independent review at b9f1c5d accepted exploratory baselines. The overnight assignment clears experimental silent Phases 6–12. No live delivery, physical devices, identity transfer or publication. Preserve historical module digests and coordinate before editing.
