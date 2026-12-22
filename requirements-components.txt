@@ -1,0 +1,5 @@
+ctranslate2==4.9.4
+PyYAML==6.0.5
+sentencepiece==0.2.3
+regex==2026.12.19
+espeakng-loader==0.2.4

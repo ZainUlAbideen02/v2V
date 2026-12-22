@@ -16,3 +16,8 @@
 - Keep original dev/test boundaries. Shared source text IDs justify multiway alignment. Never classify a shared English source as proof of a direct Urdu–Vietnamese translation. Count repeated directional views separately from unique recordings.
 - Keep audio outside speaker certification because the indexes lack reliable speaker groups. Reconsider when trustworthy metadata or a suitably licensed replacement becomes available. No speaker embeddings. Content checks cannot establish speaker identity.
 - Preserve raw UTF-8 prompts and original float32 WAVs. Validate files against the pinned indexes on every offline rebuild. Keep data and record-level exclusions private. Aggregate evidence and source checksums support review without redistributing the corpus.
+
+## Phase 3 · 2026-12-22 UTC
+
+- Discover recognition inputs, directed translations and voice outputs separately. Keep a general multilingual product with independent source and listening selection. No required pair, market or pivot. Same-language requests bypass translation. Fail visibly on an unsupported exact tag.
+- Use CPU Whisper Tiny with prefix replay as an inexpensive multilingual reference. Keep auto detection separate from forced language. Revisit model size and native streaming after accuracy and backlog review. Use dev data only under the provisional speech scope. Repeated prefixes cannot guarantee semantic stability.

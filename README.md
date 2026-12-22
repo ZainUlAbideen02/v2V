@@ -1,10 +1,18 @@
 # V2V · Local multilingual evaluation
 
-V2V aims to translate conversations while people speak. Phase 1 measures FP32 matrix multiplication and synthetic audio handling on Apple silicon. The CLI also checks device visibility. No model, microphone, playback, credentials or dataset is needed. The reviewer accepted Phase 1 at 407dce5.
+V2V aims to translate ongoing speech. Participants independently choose input and listening languages. Models and measured capabilities determine routes. No fixed pair, preferred market or mandatory English pivot. The three pilot languages describe available development data only.
+
+## Local components
+
+Use the [component guide](reports/COMPONENTS.md) for setup, routes, benchmarks and limitations. [Recognition](reports/phase-3/README.md) is ready for review. These are isolated components. No end-to-end timing has been measured.
+
+## Historical baseline
+
+ Phase 1 measures FP32 matrix multiplication and synthetic audio handling on Apple silicon. The CLI also checks device visibility. No model, microphone, playback, credentials or dataset is needed. The reviewer accepted Phase 1 at 407dce5.
 
 Start with the [measured results](reports/phase-1/README.md), [project context](PROJECT_CONTEXT.md), [roadmap](ROADMAP.md), [decisions](DECISIONS.md) and [work log](PROGRESS.md).
 
-## Phase 2 · Current review
+## Phase 2 · Accepted text pilot and provisional speech
 
 The [evaluation pilot](reports/phase-2/README.md) contains 60 real recordings, 120 multiway text records and 120 linked speech-to-text references across Urdu, Vietnamese and English. The data stays local. Speaker separation is unverified. Review the [source terms](reports/phase-2/SOURCES.md) and [schema](reports/phase-2/SCHEMA.md) before use. No speech recognition work has started.
 

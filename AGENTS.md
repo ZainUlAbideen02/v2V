@@ -7,3 +7,7 @@ Keep execution, data, models and benchmarks local. Ask for approval before insta
 Work on the authorized phase only. Check prior evidence, run relevant tests and update dated progress, decisions and reports. Label mock tests, skipped probes, unverified claims and limitations. Preserve previous evidence and reviewer findings.
 
 Use a dedicated Git branch per phase. Check staged and ignored files, compare remote history and publish only authorized changes to the confirmed project repository. Never overwrite remote work. Provide the exact commit, commands and evidence for independent review. Coordinate handoff before another session edits the checkout. Phase 2 requires owner and reviewer clearance.
+
+Treat every pilot language as an example. Build general capability discovery for independently selected spoken and listening languages. Preserve BCP 47 variants, use explicit direction checks and never assume an English bridge or substitute a voice. Separate declared, installed and measured coverage.
+
+Phase 2 tooling and the text pilot were accepted at 26017e7. Development speech is provisional. Keep official test data out of benchmarks, demonstrations and tuning. Historical evidence must be verified at its measured revision. Keep weights, machine-local traces and speech under ignored models/ or private/. No microphone or playback without deliberate consent. Phases 3 through 5 are authorized as separate components. Stop for review before Phase 6.

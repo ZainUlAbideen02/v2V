@@ -1,6 +1,6 @@
 # Project context
 
-V2V is a standalone, general-purpose multilingual voice communication project. An Urdu-speaking teammate and a Vietnamese-speaking teammate illustrate the need. Each person should be able to talk naturally and hear the other in their own language. No game or third-party integration is required.
+V2V is a general-purpose multilingual communication engine. Each participant selects their spoken language and preferred listening language independently. Discover installed capabilities per stage, preserve regional and script variants and expose every reliable direction. No country, pair, fixed language count or English bridge defines the product. The historical inspiration and the local three-language pilot are examples only. Require explicit pivot selection, evidence per direction and transparent unsupported results.
 
 ## What correctness means
 

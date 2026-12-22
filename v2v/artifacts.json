@@ -1,0 +1,50 @@
+{
+  "asr": {
+    "model": "Systran/faster-whisper-tiny",
+    "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+    "files": {
+      "config.json": [
+        2249,
+        "3baa18e2b321a2f489614607852a729fcd516480"
+      ],
+      "model.bin": [
+        75538270,
+        "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+      ],
+      "tokenizer.json": [
+        2203239,
+        "7818adb6de9fa3064d3ff81226fdd675be1f6344"
+      ],
+      "vocabulary.txt": [
+        459861,
+        "c9074644d9d1205686f16d411564729461324b75"
+      ]
+    }
+  },
+  "mt": {
+    "model": "mydubber-org/m2m100-418M-ct2-int8",
+    "revision": "71ff251591f41fa743595db5577a144460d77296",
+    "files": {
+      "LICENSE": [
+        1086,
+        "b96dcb0480a0b0be0727976e5202a1e7b23edc3f"
+      ],
+      "config.json": [
+        233,
+        "5875dd832fcb028f0f3b82c552832c5187d45d2a"
+      ],
+      "model.bin": [
+        490667752,
+        "590e9c7e229e84de8affe7b15487660a286d3d76e44a4ca10e33099b198d9a76"
+      ],
+      "sentencepiece.bpe.model": [
+        2423393,
+        "d8f7c76ed2a5e0822be39f0a4f95a55eb19c78f4593ce609e2edbc2aea4d380a"
+      ],
+      "shared_vocabulary.json": [
+        2924622,
+        "cdebc788bf6329b2c86d59ca82b57d9c77bc6912"
+      ]
+    }
+  }
+}
