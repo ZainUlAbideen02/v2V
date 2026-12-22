@@ -54,3 +54,7 @@ Compare five shadow timing policies and synthetic logistic baseline. See [comman
 ## 2026-12-22 UTC · Phase 8
 
 Measure paired quality and expose real replay scheduling drift. See [commands and gaps](reports/phase-8/README.md).
+
+## 2026-12-22 UTC · Phase 9
+
+Exercise two real concurrent directions over loopback. See [commands and gaps](reports/phase-9/README.md).
