@@ -60,3 +60,33 @@ def test_change_listener(service):
     assert c("poll",key=s["key"])["feeds"][p["id"]]["target"]=="private"
     c("leave",key=p["key"])
     assert not c("poll",key=s["key"])["feeds"]
+
+def test_room_churn_and_slow_peer(service):
+    c=client(service)
+    p=c("create",src="en",dst="vi")
+    def join():
+        return c("join",src="vi",dst="vi",room=p["room"])["key"]
+    slow,fast=join(),join()
+    c("start",key=p["key"])
+    late=join()
+    with pytest.raises(HTTPError):
+        c("start",key=p["key"])
+    time.sleep(.1)
+    assert c("poll",key=fast)["feeds"]
+    assert not c("poll",key=late)["feeds"]
+    for dst in ("en","vi")*4:
+        c("change",key=fast,src="vi",dst=dst)
+    assert not c("poll",key=fast)["feeds"]
+    assert c("poll",key=slow)["feeds"]
+    service.rooms.members[slow]["seen"]-=700
+    with pytest.raises(HTTPError):
+        c("poll",key=slow)
+
+def test_revoked_invitation_and_track(service):
+    c=client(service)
+    p=c("create",src="en",dst="vi")
+    with pytest.raises(HTTPError):
+        c("start",key=p["key"],track="translated")
+    c("leave",key=p["key"])
+    with pytest.raises(HTTPError):
+        c("join",src="vi",dst="en",room=p["room"])
