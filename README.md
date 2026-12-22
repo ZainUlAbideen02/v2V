@@ -1,10 +1,13 @@
-# V2V · Local multilingual evaluation
+# V2V · Local speech translation
+
+From the repository root run `.venv/bin/python -m v2v.app`, open the printed loopback address and choose **Run local demo**. Ctrl-C stops the app. Use `.venv/bin/python -m v2v.cascade --source vi --target en` for a silent terminal demo. See the [overnight handoff](reports/OVERNIGHT.md). This is an experimental prerecorded build. No live or public approval.
+
 
 V2V aims to translate ongoing speech. Participants independently choose input and listening languages. Models and measured capabilities determine routes. No fixed pair, preferred market or mandatory English pivot. The three pilot languages describe available development data only.
 
 ## Local components
 
-Use the [combined review and commands](reports/COMPONENTS.md) for setup, routes, benchmarks and limitations. [Recognition](reports/phase-3/README.md), [translation](reports/phase-4/README.md) and [synthesis](reports/phase-5/README.md) await independent review. Phase 6 is on hold. These are isolated components. No end-to-end timing has been measured.
+Use the [combined review and commands](reports/COMPONENTS.md) for setup, routes, benchmarks and limitations. [Recognition](reports/phase-3/README.md), [translation](reports/phase-4/README.md) and [synthesis](reports/phase-5/README.md) were reviewed as exploratory baselines. Live output remains on hold. These are isolated components. No end-to-end timing has been measured.
 
 ## Historical baseline
 

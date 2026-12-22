@@ -58,3 +58,7 @@ Measure paired quality and expose real replay scheduling drift. See [commands an
 ## 2026-12-22 UTC · Phase 9
 
 Exercise two real concurrent directions over loopback. See [commands and gaps](reports/phase-9/README.md).
+
+## 2026-12-22 UTC · Phase 10
+
+Launch a local silent browser client with real captions. See [commands and gaps](reports/phase-10/README.md).
