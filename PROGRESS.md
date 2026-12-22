@@ -50,3 +50,7 @@ Connect causal local replay and deny live delivery. See [commands and gaps](repo
 ## 2026-12-22 UTC · Phase 7
 
 Compare five shadow timing policies and synthetic logistic baseline. See [commands and gaps](reports/phase-7/README.md).
+
+## 2026-12-22 UTC · Phase 8
+
+Measure paired quality and expose real replay scheduling drift. See [commands and gaps](reports/phase-8/README.md).
