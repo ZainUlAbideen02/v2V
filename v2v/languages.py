@@ -14,33 +14,46 @@ def tag(value: str) -> str:
                     s.upper() if len(s)==2 else s.lower() for i,s in enumerate(value.split("-")))
 
 
-def voices() -> dict:
+def voice_inventory() -> tuple[dict, dict]:
     try:
         import espeakng_loader
-    except ImportError:
-        return {}
-    directory = Path(espeakng_loader.get_data_path())/"lang"
+        directory = Path(espeakng_loader.get_data_path())/"lang"
+    except (ImportError, RuntimeError):
+        return {}, {}
+    missing = {}
     found = {}
     for p in sorted(directory.rglob("*")):
         if not p.is_file():
             continue
-        codes = [s.split()[1] for s in p.read_text(errors="ignore").splitlines()
+        lines = p.read_text(errors="ignore").splitlines()
+        codes = [s.split()[1] for s in lines
                  if s.startswith("language ")]
         for code in codes:
             if code != codes[0] and code.lower() != p.name.lower():
                 continue
             try:
-                found[tag(code)] = p.relative_to(directory).as_posix()
+                key = tag(code)
+                found[key] = p.relative_to(directory).as_posix()
+                dictionary = next((s.split()[1] for s in lines if s.startswith("dictionary ")),
+                                  key.split("-")[0])
+                if not (directory.parent/(dictionary+"_dict")).is_file():
+                    missing[key] = "missing local dictionary"
             except ValueError:
                 continue
-    return found
+    return found, missing
+
+
+def voices() -> dict:
+    declared, missing = voice_inventory()
+    return {k:v for k,v in declared.items() if k not in missing}
 
 
 class Registry:
     def __init__(self, inputs: dict, text: dict, outputs: dict, edges=None,
-                 installed=(True,True,True), exercised=None):
+                 installed=(True,True,True), exercised=None, unavailable=None):
         self.codes = {"asr": inputs, "mt": text, "tts": outputs}
         self.installed = dict(zip(self.codes, installed))
+        self.unavailable = unavailable or {}
         self.edges = edges
         self.exercised = exercised or {}
 
@@ -63,6 +76,8 @@ class Registry:
                 ok = ok and all(self.leg(x,y) for x,y in zip(path,path[1:]))
             reason = (None if ok else "unsupported exact tag" if missing else
                       "asset unavailable" if not self.installed[stage] else "missing direction")
+            if stage=="tts" and b in self.unavailable:
+                ok,reason = False,self.unavailable[b]
             meta[stage] = dict(backend={"asr":"Whisper","mt":"M2M100","tts":"eSpeak NG"}[stage],
                                codes=[mapping.get(k) for k in keys], available=ok, reason=reason,
                                exercised=bool(keys) and all(k in self.exercised.get(stage, [])
@@ -91,13 +106,19 @@ def registry() -> Registry:
         except (ImportError, ValueError, OSError):
             installed.append(False)
         mappings.append({("jv" if c=="jw" else c): c for c in codes})
-    out = voices()
+    out, missing = voice_inventory()
+    if out:
+        try:
+            from .voice import assets
+            assets()
+        except (ValueError,ImportError,RuntimeError,OSError):
+            missing = dict.fromkeys(out,"unverified voice assets")
     observed = {}
     for n, stage in enumerate(("asr","mt","tts"), 3):
         path = Path(f"reports/phase-{n}/summary.json")
         if path.is_file():
             observed[stage] = json.loads(path.read_bytes())["exercised"]
-    return Registry(*mappings, out, installed=[*installed,bool(out)], exercised=observed)
+    return Registry(*mappings, out, installed=[*installed,bool(out.keys()-missing.keys())], exercised=observed, unavailable=missing)
 
 
 def main():
@@ -109,7 +130,7 @@ def main():
     try:
         r = registry()
         if a.action == "list":
-            result = dict(declared_codes=r.codes, installed=r.installed, exercised=r.exercised)
+            result = dict(declared_codes=r.codes, installed=r.installed, exercised=r.exercised, unavailable_voices=r.unavailable)
         elif a.action == "describe":
             name, = a.tags
             result = r.route(name,name)

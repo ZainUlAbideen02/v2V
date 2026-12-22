@@ -65,11 +65,20 @@ def summary(payload):
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", help="full private MT run for a fresh review checkout")
+    args = parser.parse_args()
     root = Path("reports/phase-4")
-    run = json.loads((root/"summary.json").read_bytes())["meta"]["run"]
+    run = args.run or json.loads((root/"summary.json").read_bytes())["meta"]["run"]
+    data = read("mt",run)
+    if data["meta"]["quick"]:
+        raise ValueError("full run required")
+    from .evidence import summarize
+    summarize(data)
     model = Translator()
     try:
-        payload = dict(run=run,trials=list(probes(model)),diagnostics=diagnose(model,read("mt",run)))
+        payload = dict(run=run,trials=list(probes(model)),diagnostics=diagnose(model,data))
     finally:
         model.close()
     result = summary(payload)

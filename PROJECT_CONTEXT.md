@@ -14,7 +14,7 @@ Compare a replaceable cascade with direct speech translation on identical sample
 
 ## Evidence and constraints
 
-The historical Windows plan has been superseded by local Mac execution. The [Phase 1 measurements](reports/phase-1/README.md) establish an M1 Pro, 10 cores, 32 GiB unified memory, native arm64 Python and real MPS operations. Earlier JavaScript assertions and the repository's scripted replay only illustrate behavior under supplied hypotheses. No speech model or translation pipeline has been evaluated.
+The historical Windows plan has been superseded by local Mac execution. The [Phase 1 measurements](reports/phase-1/README.md) establish an M1 Pro, 10 cores, 32 GiB unified memory, native arm64 Python and real MPS operations. Earlier JavaScript assertions and the repository's scripted replay only illustrate behavior under supplied hypotheses. Phase 1 evaluated no speech model or translation pipeline.
 
 Keep execution, training, data and models local. Use GitHub for code, sanitized documentation and compact evidence. Avoid cloud processing, paid dependencies and trial-based services. Keep audio private, temporary and consented. Voice identity transfer would require explicit opt-in, withdrawal and a generic fallback. Future rooms need authentication, encrypted transport and per-listener isolation.
 
@@ -32,3 +32,8 @@ The owner and reviewer cleared dataset preparation after Phase 1. The [multiling
 ## Phase 4 evidence
 
 A local multilingual model retranslates available text prefixes, using explicit language selection and optional pivots. Provisional gates can defer an uncertain release but cannot prove final correctness. An exploratory punctuation rule permitted an early release later contradicted by the model. Keep such variants away from playback. See the [translation evidence](reports/phase-4/README.md).
+
+
+## Phase 3 and 5 evidence
+
+Recognition emitted partials on paced development speech, with frequent revisions and stability conflicts. The [synthesis component](reports/phase-5/README.md) produced actual PCM for four generic language profiles and replayed earlier commitments with a silent sink. Sustained overproduction delayed input despite a bounded audio queue. Neither early ASR partials nor early output from original phrase fixtures establish safe early translation. Independent review must precede Phase 6.

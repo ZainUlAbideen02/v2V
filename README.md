@@ -4,7 +4,7 @@ V2V aims to translate ongoing speech. Participants independently choose input an
 
 ## Local components
 
-Use the [component guide](reports/COMPONENTS.md) for setup, routes, benchmarks and limitations. [Recognition](reports/phase-3/README.md) and [translation](reports/phase-4/README.md) are ready for review. These are isolated components. No end-to-end timing has been measured.
+Use the [combined review and commands](reports/COMPONENTS.md) for setup, routes, benchmarks and limitations. [Recognition](reports/phase-3/README.md), [translation](reports/phase-4/README.md) and [synthesis](reports/phase-5/README.md) await independent review. Phase 6 is on hold. These are isolated components. No end-to-end timing has been measured.
 
 ## Historical baseline
 
@@ -14,7 +14,7 @@ Start with the [measured results](reports/phase-1/README.md), [project context](
 
 ## Phase 2 · Accepted text pilot and provisional speech
 
-The [evaluation pilot](reports/phase-2/README.md) contains 60 real recordings, 120 multiway text records and 120 linked speech-to-text references across Urdu, Vietnamese and English. The data stays local. Speaker separation is unverified. Review the [source terms](reports/phase-2/SOURCES.md) and [schema](reports/phase-2/SCHEMA.md) before use. No speech recognition work has started.
+The [evaluation pilot](reports/phase-2/README.md) contains 60 real recordings, 120 multiway text records and 120 linked speech-to-text references across Urdu, Vietnamese and English. The data stays local. Speaker separation is unverified. Review the [source terms](reports/phase-2/SOURCES.md) and [schema](reports/phase-2/SCHEMA.md) before use. Only development rows enter component benchmarks.
 
 With the verified cache, run the commands below offline. For a fresh checkout see the pilot's explicit acquisition step and byte budget.
 
