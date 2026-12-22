@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V2V · Local translation</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><header><strong><span class="logo">∿</span> V2V</strong><span class="badge">Silent evaluation</span></header>
+<main>
+<div class="intro"><div><small>LOCAL SPEECH LAB</small><h1>Follow the conversation</h1>
+<p>Translate a prerecorded clip on this Mac. Captions may change as more speech arrives.</p></div>
+<span id="ready">Checking models…</span></div>
+<section class="controls">
+<div class="pair"><label>Spoken language<select id="src"></select></label><b aria-hidden="true">→</b>
+<label>Listening language<input list="languages" id="dst" autocomplete="off"><datalist id="languages"></datalist></label>
+<button id="run" class="primary" disabled>Run local demo</button></div>
+<div class="row"><label><input type="checkbox" id="text"> Captions only</label>
+<span id="route"></span><button id="change" hidden>Apply changes</button></div>
+</section>
+<div class="row"><h2 id="title">Transcript</h2><span role="status" id="status">Ready</span>
+<button id="stop" hidden>Stop</button><button id="clear" hidden>Clear</button></div>
+<p id="error" role="alert"></p>
+<section id="feeds"></section>
+<section id="lobby"><h2>Local room</h2><p>Share a room code with another tab on this Mac. Each listener chooses their own language.</p>
+<div class="row"><button id="create">Create room</button><span>or</span><label>Room code <input id="invite" autocomplete="off" placeholder="Paste code"></label><button id="join">Join room</button></div></section>
+<section id="room" hidden><h2>Room members</h2><p>Open this page in another tab and enter this code</p><code id="code"></code><ul id="peers"></ul>
+<div class="row"><button id="mute">Mute input</button><button id="reconnect">Reconnect</button><button id="leave">Leave room</button></div></section>
+<details><summary>Diagnostics and help</summary><p id="info"></p><p>Run starts a real development recording. Search by language name or tag. The listening list includes text-only routes. Rooms send your recording to other members, so start a replay in their tab to receive captions here. Apply changes clears current work. Stop cancels replay. Clear removes captions. Reload to reset a lost session.</p>
+<p>Whisper Tiny → M2M100 → eSpeak NG · CPU · final-only experimental rendering. Matching languages skip translation. No microphone or speaker. A playable buffer measures synthesis, not understanding. Semantic approval is always withheld.</p></details>
+</main></body></html>

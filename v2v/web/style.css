@@ -1,0 +1,17 @@
+*{box-sizing:border-box}body{margin:0;color:#172f35;background:#f4f6f3;font:16px/1.5 system-ui,sans-serif}
+header,main{width:min(1050px,92%);margin:auto}header,.intro,.row,.pair{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header,.intro{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid #d7ded9;font-size:21px}
+.logo{display:inline-block;background:#104f4d;color:#ccf994;border-radius:10px;padding:0 9px;font-size:27px;vertical-align:middle}
+.badge,#status{background:#e0ebe6;padding:6px 13px;border-radius:20px;font-size:14px;font-weight:600}
+.intro{margin:40px 0 24px}small,#ready,#route{font-size:13px;color:#326460;font-weight:650}small{letter-spacing:.15em}
+h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.05em;line-height:1.12;margin:10px 0}
+h2{font-size:19px;margin:0}p{margin:6px 0 14px;color:#455e61}section,details,article{padding:24px;background:white;border:1px solid #d8dfd9;border-radius:18px;margin-bottom:20px}
+.pair{align-items:end}.pair label{flex:1;min-width:0}.pair b{padding-bottom:12px}
+label{font-weight:550;font-size:14px}select,input:not([type=checkbox]),button{background:#fff;border:1px solid #bacac6;border-radius:10px;font:inherit;padding:12px;color:inherit;max-width:100%}
+.pair select,.pair input{width:100%;display:block;margin-top:7px;font-size:16px}
+button{cursor:pointer;font-size:15px;font-weight:600}button:hover{background:#edf3ee}.primary{background:#10534e;color:white;padding:14px 24px}.primary:hover{background:#183735}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #ab5817;outline-offset:3px}.controls .row,#room .row{margin-top:16px}.row h2{margin-right:auto}
+#feeds{padding:0;border:0;background:none;margin-top:16px}article{overflow-wrap:anywhere}article p{font-size:21px;min-height:40px;margin-bottom:18px}
+article p:last-of-type{border-top:1px solid #dae3de;padding-top:15px;font-size:26px;color:#114e49}i{color:#607476}#error{color:#952d14}
+code{user-select:all;overflow-wrap:anywhere;background:#e8eee9;padding:6px}summary{cursor:pointer;font-weight:600}details{margin-bottom:50px}li{overflow-wrap:anywhere}
+@media(max-width:700px){.pair{display:grid;grid-template-columns:100%}.pair b{display:none}.intro{margin:24px 0 16px}section,details,article{padding:16px}.row{gap:10px}article p:last-of-type{font-size:22px}}
