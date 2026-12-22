@@ -4,7 +4,7 @@ V2V aims to translate ongoing speech. Participants independently choose input an
 
 ## Local components
 
-Use the [component guide](reports/COMPONENTS.md) for setup, routes, benchmarks and limitations. [Recognition](reports/phase-3/README.md) is ready for review. These are isolated components. No end-to-end timing has been measured.
+Use the [component guide](reports/COMPONENTS.md) for setup, routes, benchmarks and limitations. [Recognition](reports/phase-3/README.md) and [translation](reports/phase-4/README.md) are ready for review. These are isolated components. No end-to-end timing has been measured.
 
 ## Historical baseline
 

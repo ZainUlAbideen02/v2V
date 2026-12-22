@@ -28,3 +28,7 @@ Keep execution, training, data and models local. Use GitHub for code, sanitized 
 ## Phase 2 evidence
 
 The owner and reviewer cleared dataset preparation after Phase 1. The [multilingual pilot](reports/phase-2/README.md) uses FLEURS read speech and shared human-written references in Urdu, Vietnamese and English. Multiway alignment supports evaluation in either direction. Speaker diversity and dev/test separation remain unknown. Treat source tags as provisional. Keep test examples away from rule design, tuning and training. The pilot provides no evidence of model quality, translation latency or conversational readiness.
+
+## Phase 4 evidence
+
+A local multilingual model retranslates available text prefixes, using explicit language selection and optional pivots. Provisional gates can defer an uncertain release but cannot prove final correctness. An exploratory punctuation rule permitted an early release later contradicted by the model. Keep such variants away from playback. See the [translation evidence](reports/phase-4/README.md).

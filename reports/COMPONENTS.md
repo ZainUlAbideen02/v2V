@@ -32,3 +32,5 @@ The CLI writes a new private run per execution. For a new run use `.venv/bin/pyt
 ## Troubleshooting
 
 Check pip and asset verification first. A missing or mismatched model fails closed. Check the pinned manifest with v2v.evaluation verify. Missing local evidence requires a new independent run. For historical verification use the corresponding commit and private trace. Coordinate any checkout changes. A CPU backend warning about experimental MPS is informational. This benchmark requests CPU explicitly. No background microphone, speaker or network services are started.
+
+[Phase 4 translation](phase-4/README.md) · [results](phase-4/RESULTS.md). Replay preserves private ASR timestamps and matches clip and alignment identity. The separate artificial continuation variant is unsafe for delivery. Every real translation remains unreviewed for semantics.

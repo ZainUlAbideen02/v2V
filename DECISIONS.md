@@ -21,3 +21,7 @@
 
 - Discover recognition inputs, directed translations and voice outputs separately. Keep a general multilingual product with independent source and listening selection. No required pair, market or pivot. Same-language requests bypass translation. Fail visibly on an unsupported exact tag.
 - Use CPU Whisper Tiny with prefix replay as an inexpensive multilingual reference. Keep auto detection separate from forced language. Revisit model size and native streaming after accuracy and backlog review. Use dev data only under the provisional speech scope. Repeated prefixes cannot guarantee semantic stability.
+
+## Phase 4 · 2026-12-22 UTC
+
+Compare whole, direct incremental and explicitly pivoted M2M100 requests on identical inputs. Score replayed ASR separately. Preserve original content and committed spans. Compare a four-grapheme hold with conservative clause agreement. Retain a failed punctuation experiment separately. Do not trade an audible conflict for a better first-commit number. Seek qualified language review before trusting any policy.
