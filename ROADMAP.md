@@ -1,19 +1,19 @@
 # V2V roadmap
 
-Each phase uses the previous verified outputs unless a comparison can run independently. Phase 0 is conceptual. Phase 1 local checks passed. Phases 2–12 are planned.
+Phase 0 is conceptual. Phase 1 is the current review gate. Phases 2–12 are planned and have no Mac results yet. Later gates are proposed experiments. Confirm licensing, consent and resource budgets before adopting any data or model. Each row depends on the previous accepted phase unless noted.
 
-| Phase | Completion evidence |
-| --- | --- |
-| 0 Research | Scope, alternatives and evaluation goals documented. Candidate claims still require verification. |
-| 1 Environment | Verify local root and isolation, inventory hardware and audio, pass smoke tests and save CPU and CUDA benchmark reports. |
-| 2 Evaluation data | Small licensed multilingual manifest with reference translations, mixed speech, names, noise and negation. |
-| 3 Recognition | Compare partial and stable delays, WER or CER, memory and real-time factor. |
-| 4 Translation | Score complete and partial inputs, revisions and critical meaning errors. |
-| 5 Speech synthesis | Measure first audio, gaps and intelligibility on incremental text. |
-| 6 Direct comparison | Compare cascade and direct models on identical clips and hardware. |
-| 7 Timing controller | Evaluate a learned policy against fixed waiting and prefix agreement on held-out speakers. |
-| 8 Optimization | Profile latency, memory and backlog over 1, 5, 15 and 30 minutes. |
-| 9 Two-way voice | Demonstrate interruption, independent directions and echo control. |
-| 10 Web app | Verify two clients, language selection, mute, consent and reconnect. |
-| 11 Group calls | Verify per-listener routing, isolation and concurrent load. |
-| 12 Voice preservation and release | Validate opt-in identity, withdrawal, fallback voices and regression results. |
+| Phase and status | Objective, inputs and deliverable | Test and acceptance criteria | Next step |
+|---|---|---|---|
+| 0 · Concept recorded | Define simultaneous translation, compare cascade, direct and hybrid options. No assets required. Produce scope and research leads. | Check that both directions, negation risk, latency goals and four timing actions are specified. Prior toy assertions do not validate semantics. Primary-source checks pending. | Establish Mac evidence. |
+| 1 · Implementation tested, review pending | Use native Python, PyTorch and synthetic signals. Deliver CLI, environment snapshot, tests and local evidence. | Reproduce CPU and available MPS across three sizes with 30 timed samples each. Verify 60+ seconds per rate, defaults, RTF, raw statistics and tests. See [results](reports/phase-1/README.md). | Independent rerun and owner approval before Phase 2. |
+| 2 · Planned | Audit licensed speech and translated references for Urdu, Vietnamese and additional languages. Produce small versioned evaluation manifests and splits. | Validate every duration, format, reference and license field. Detect zero duplicate clips or shared speakers across splits. Count critical utterance types. | Freeze the evaluation subset. |
+| 3 · Planned | Use approved clips, VAD and local ASR candidates. Produce partial and stable transcript traces. | Replay continuous and noisy clips. Measure WER or CER, first partial, stability delay, RTF and peak backlog by language. Require partial output before endpoint on continuous fixtures. | Pass stable and revisable text to MT. |
+| 4 · Planned | Compare incremental direct and pivot MT on frozen transcripts and references. Produce pair-specific quality and revision reports. | Score chrF, revisions and critical meaning errors in both directions. Require zero reversed negations on the agreed safety fixtures. | Freeze committed text fixtures. |
+| 5 · Planned | Stream approved text through candidate local TTS voices. Produce timed audio and intelligibility results. | Measure first audio, gaps, RTF and pronunciation on every target language. Check no repeated or missing committed segments. | Connect the cascade. |
+| 6 · Planned | Compare the cascade against eligible direct speech models on the same paired speech. Produce latency and quality curves. | Measure first meaningful audio, critical delay and end lag at p50/p95. Assess the initial under-three-second target and document unsupported pairs. | Select baselines for timing research. |
+| 7 · Planned | Use held-out speakers and prefix traces for wait-k, agreement and learned policy comparisons. Produce a controller evaluation. | Compare errors, lag, revisions and backlog. Reject policies that rewrite played audio or increase critical errors. Promote a learned model only with measured benefit. | Profile the best valid policy. |
+| 8 · Planned | Optimize measured bottlenecks through caching, precision, scheduling or bounded queues. Produce before/after profiles. | Run 1, 5, 15 and 30 minute replays. Check bounded queues and compare memory, p95 delay and quality without new critical regressions. | Set resource budgets for live use. |
+| 9 · Planned | Connect two independent consenting speaker tracks to the evaluated local engine. Deliver two-way audio. | Test overlap, corrections, interruption and echo. Require both directions and zero translated feedback loops in scripted sessions. | Expose controls to clients. |
+| 10 · Planned | Build a standalone local web client with room, language, consent, mute, reconnect and status controls. | Exercise two clients. Verify every control and zero outgoing audio while muted. | Add room routing tests. |
+| 11 · Planned | Route multilingual rooms by speaker and target language with isolated subscriptions. Deliver capacity measurements. | Test three or more participants, overlapping speech and shared targets. Require zero wrong-recipient deliveries. Report stream count, memory and p95 delay under load. | Define supported concurrency. |
+| 12 · Planned | Evaluate consent-based voice preservation, expressive speech and fallback voices. Deliver long-run regression results and documentation. | Test opt-in, refusal and withdrawal with zero unauthorized uses. Repeat 30-minute multilingual sessions and compare quality, continuity and lag against generic voices. | Review release readiness and unresolved risks. |

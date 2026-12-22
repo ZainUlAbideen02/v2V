@@ -1,0 +1,26 @@
+# Project context
+
+V2V is a standalone, general-purpose multilingual voice communication project. An Urdu-speaking teammate and a Vietnamese-speaking teammate illustrate the need. Each person should be able to talk naturally and hear the other in their own language. No game or third-party integration is required.
+
+## What correctness means
+
+Begin useful output during continuous speech without requiring a sentence boundary or long silence. Delay a commitment if upcoming context can reverse intent. For “Please do not open the door”, saying “open the door” early is a critical error. Evaluate names, quantities, directions, corrections, questions, accents and code-switching. Keep tentative text, approved text, queued audio and already heard words distinct. A revision cannot undo audio a listener heard.
+
+## Proposed system
+
+Each speaker gets a separate track with echo control, denoising, bounded frames, speech detection and language identification. Streaming ASR feeds context-aware incremental translation. A timing policy can WAIT for context, COMMIT reliable output, REVISE unplayed content or FINISH the utterance. Streaming synthesis and paced playback feed subscribers by language. Eventually share work per active speaker and target language. Protect against cross-talk, runaway queues, repeated output, feedback and interruption errors.
+
+Compare a replaceable cascade with direct speech translation on identical samples before considering hybrid routing. Evaluate time to first meaningful audio, critical-information lag, end offset, revisions, backlog, dropouts, quality and memory separately. Linguistic waiting contributes beyond compute time. Under three seconds end to end is an initial research goal. Phase 1 cannot measure it.
+
+## Evidence and constraints
+
+The historical Windows plan has been superseded by local Mac execution. The [Phase 1 measurements](reports/phase-1/README.md) establish an M1 Pro, 10 cores, 32 GiB unified memory, native arm64 Python and real MPS operations. Earlier JavaScript assertions and the repository's scripted replay only illustrate behavior under supplied hypotheses. No speech model or translation pipeline has been evaluated.
+
+Keep execution, training, data and models local. Use GitHub for code, sanitized documentation and compact evidence. Avoid cloud processing, paid dependencies and trial-based services. Keep audio private, temporary and consented. Voice identity transfer would require explicit opt-in, withdrawal and a generic fallback. Future rooms need authentication, encrypted transport and per-listener isolation.
+
+## Leads to verify before adoption
+
+- Investigate Silero VAD, WebRTC audio processing, Whisper with SimulStreaming, cache-aware Conformers and RNN-T for speech. Compare direct and pivot translation using candidates such as Hy-MT, NLLB and Marian. Explore lightweight local TTS including Kokoro, MMS and Qwen.
+- Revisit SeamlessStreaming, StreamSpeech, Hibiki and LIVoice-Simul for direct comparisons. Evaluate wait-k, LocalAgreement, AlignAtt, EMMA and stable-prefix training. Compare rules, boosted trees and recurrent policies using agreement, negation, ASR confidence, names and playback backlog. Speculative audio would need a discardable pre-play queue.
+- Investigate FLEURS, Common Voice, CoVoST, FLORES, MuST-C and OPUS. Verify licenses, availability, language directions, split integrity, consent and provenance before use. Start small. Consider English, Urdu, Vietnamese, Arabic, Japanese, Spanish, Mandarin and German as evaluation languages.
+- These are leads. Verify primary sources, versions, model cards, streaming support, language coverage, license scope and measured local cost before selecting anything. Research novelty remains open.

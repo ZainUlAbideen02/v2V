@@ -1,0 +1,27 @@
+{
+  "phase": 1,
+  "review": "pending",
+  "runs": [
+    "20261222T191726510392Z-diagnostics",
+    "20261222T191727644242Z-quick",
+    "20261222T191728859183Z-full"
+  ],
+  "source_sha256": "d7adaf3ece3a9a16d48626d4e0417cab78d1629031b96b5a701a1ab1438ffd0c",
+  "tests": {
+    "command": ".venv/bin/python -m pytest -q",
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0,
+    "existing": 7,
+    "new": 27,
+    "elapsed_s": 1.39,
+    "real_cpu": true,
+    "real_mps": true
+  },
+  "limitations": [
+    "Offline synthetic audio only",
+    "No speech models or translation latency",
+    "Memory samples, no peaks",
+    "Native terminal required on measured host"
+  ]
+}
