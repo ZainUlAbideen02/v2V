@@ -81,6 +81,9 @@ def summarize(data):
         if not meta["quick"]:
             require(coverage=={(m,k) for m in ("whole","stride2","stride4","auto") for k in inputs})
             require(len(records)==4*len(inputs)+5)
+    if stage=="mt":
+        from .check_mt import check
+        check(data)
     groups = defaultdict(list)
     exercised = set()
     for r in records:
@@ -139,6 +142,9 @@ def report(stage: str, run=None):
         run = json.loads(public.read_bytes())["meta"]["run"]
     data = read(stage, run)
     require(not data["meta"]["quick"])
+    if stage=="mt":
+        from .check_mt import verify_probes
+        verify_probes()
     summary = summarize(data)
     if not verify:
         atomic(public, encode(summary))

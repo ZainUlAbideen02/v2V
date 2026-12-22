@@ -34,3 +34,7 @@ No broken dependencies. Direct names in requirements.txt. No system installs, mo
 ## 2026-12-22 UTC · Phase 3
 
 Rechecked the accepted Phase 2 commit 26017e75f90b4a5f3d86d600f468738e06868776. All 72 baseline tests, pip check, manifest verification and content audit passed. Strict speaker certification returned the expected exit 1 for missing identity evidence. Preserved reviewer notes. Installed five approved project wheels and verified two model bundles. Added [component setup](reports/COMPONENTS.md), language routing, versioned events, ASR, replay and evidence commands. Initial VAD missed quiet speech. Updated its onset gate and repeated the [full protocol](reports/phase-3/README.md). 86 tests plus one real Whisper integration passed. Streaming partials preceded end of paced input, with substantial errors and stability conflicts. Proceed to independent MT trials with these limitations visible.
+
+## 2026-12-22 UTC · Phase 4
+
+Resumed phase-4/incremental-mt from the previous session at 2774aaf. Preserved the private quick and full runs and verified the ASR source files against the Phase 3 commit. Rechecked pip, assets, the manifest, audit and expected speaker rejection. Native Mac tests passed after restricted PyTorch import failed. Added timing, provenance and pivot checks, reviewed private failed calls, and generated the [translation report](reports/phase-4/README.md) with 307 records. Main gates never released early on the pilot. Retained the failed boundary experiment. No publication. Proceed to independent, silent synthesis only.
