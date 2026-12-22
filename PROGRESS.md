@@ -46,3 +46,7 @@ Created phase-5/streaming-tts from 52ef5aa. Reused the approved wheel. Verified 
 ## 2026-12-22 UTC · Phase 6
 
 Connect causal local replay and deny live delivery. See [commands and gaps](reports/phase-6/README.md).
+
+## 2026-12-22 UTC · Phase 7
+
+Compare five shadow timing policies and synthetic logistic baseline. See [commands and gaps](reports/phase-7/README.md).
