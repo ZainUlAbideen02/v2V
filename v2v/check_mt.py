@@ -64,7 +64,7 @@ def check(data):
         require(len(data["records"])==307)
 
 
-def verify_probes():
+def verify_probes(run):
     for name,prefix in [("challenges","challenges"),("continuation","extra"),("boundary","boundary")]:
         summary = json.loads(Path(f"reports/phase-4/{name}.json").read_bytes())
         key = summary.get("run",summary["sha256"])
@@ -80,4 +80,4 @@ def verify_probes():
     from .probe_mt import summary as probe_summary
     probe = json.loads(Path("reports/phase-4/probe.json").read_bytes())
     payload = json.loads(Path(f"private/phase-4/probe-{probe['sha256']}.json").read_bytes())
-    require(probe_summary(payload)==probe)
+    require(probe_summary(payload)==probe and probe["run"]==run)

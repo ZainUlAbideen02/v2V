@@ -61,6 +61,8 @@ def aggregate(rows):
 def summarize(data):
     meta, records = data["meta"], data["records"]
     stage = meta["stage"]
+    require(stage in NUM and meta["version"]==1 and meta["unit"]=="ms")
+    require(all(math.isfinite(meta[k]) and meta[k]>=0 for k in ("load_ms","warm_ms","rss_sample")))
     validate(records)
     if stage == "asr":
         from .recognition import CONFIG
@@ -83,6 +85,9 @@ def summarize(data):
             require(len(records)==4*len(inputs)+5)
     if stage=="mt":
         from .check_mt import check
+        check(data)
+    if stage=="tts":
+        from .check_tts import check
         check(data)
     groups = defaultdict(list)
     exercised = set()
@@ -144,7 +149,7 @@ def report(stage: str, run=None):
     require(not data["meta"]["quick"])
     if stage=="mt":
         from .check_mt import verify_probes
-        verify_probes()
+        verify_probes(run)
     summary = summarize(data)
     if not verify:
         atomic(public, encode(summary))
