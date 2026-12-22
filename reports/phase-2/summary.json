@@ -1,0 +1,178 @@
+{
+  "builds": [
+    {
+      "digest": "7627111f0c530a9588c530fa6c111264538a5efacfd47e2edc0ff2fe229cc276",
+      "utc": "20261222T193146541355Z"
+    },
+    {
+      "digest": "7627111f0c530a9588c530fa6c111264538a5efacfd47e2edc0ff2fe229cc276",
+      "utc": "20261222T193147620604Z"
+    }
+  ],
+  "bytes": {
+    "archive_ranges": 125829120,
+    "audit_metadata": 577317,
+    "limit": 262144000,
+    "local_at_review": 167877973,
+    "read": 128327175,
+    "snapshot": 39548642,
+    "tsv": 1920738
+  },
+  "commands": [
+    ".venv/bin/python -m pip check",
+    ".venv/bin/python -m pytest -q",
+    ".venv/bin/python -m v2v.evaluation inspect",
+    ".venv/bin/python -m v2v.evaluation acquire --online",
+    ".venv/bin/python -m v2v.evaluation build",
+    ".venv/bin/python -m v2v.evaluation build",
+    ".venv/bin/python -m v2v.evaluation validate",
+    ".venv/bin/python -m v2v.evaluation audit",
+    ".venv/bin/python -m v2v.evaluation summary",
+    ".venv/bin/python -m v2v.evaluation verify",
+    ".venv/bin/python -m v2v.evaluation audit --certify-speakers"
+  ],
+  "complete_archive_members": 248,
+  "cross_source_identity": "unavailable",
+  "date_utc": "2026-12-22",
+  "excluded_complete_members": 188,
+  "limitations": [
+    "No reliable dev/test speaker separation",
+    "No local human semantic or listening review",
+    "Multiway translations derived from English",
+    "Archive-prefix bias",
+    "Read speech only"
+  ],
+  "phase": 2,
+  "pilot": {
+    "asr_seconds": {
+      "dev/en": 82.12,
+      "dev/ur": 99.42,
+      "dev/vi": 98.58,
+      "test/en": 97.74,
+      "test/ur": 95.04,
+      "test/vi": 138.24
+    },
+    "counts": {
+      "asr": {
+        "dev/en": 10,
+        "dev/ur": 10,
+        "dev/vi": 10,
+        "test/en": 10,
+        "test/ur": 10,
+        "test/vi": 10
+      },
+      "mt": {
+        "dev/en-ur": 10,
+        "dev/en-vi": 10,
+        "dev/ur-en": 10,
+        "dev/ur-vi": 10,
+        "dev/vi-en": 10,
+        "dev/vi-ur": 10,
+        "test/en-ur": 10,
+        "test/en-vi": 10,
+        "test/ur-en": 10,
+        "test/ur-vi": 10,
+        "test/vi-en": 10,
+        "test/vi-ur": 10
+      },
+      "speech_translation": {
+        "dev/en-ur": 10,
+        "dev/en-vi": 10,
+        "dev/ur-en": 10,
+        "dev/ur-vi": 10,
+        "dev/vi-en": 10,
+        "dev/vi-ur": 10,
+        "test/en-ur": 10,
+        "test/en-vi": 10,
+        "test/ur-en": 10,
+        "test/ur-vi": 10,
+        "test/vi-en": 10,
+        "test/vi-ur": 10
+      }
+    },
+    "direct_translations": 0,
+    "excluded": {
+      "missing multiway ID": 41,
+      "outside quota": 140,
+      "repeated prompt": 7
+    },
+    "fixtures": 0,
+    "leakage": {
+      "components": 74,
+      "content_overlap": 0,
+      "cross_split": "checked",
+      "duplicate_clips": 0,
+      "speaker_certified": false,
+      "speaker_count": null,
+      "speaker_overlap": null,
+      "unknown_speaker_clips": 60
+    },
+    "manifest_sha256": "7627111f0c530a9588c530fa6c111264538a5efacfd47e2edc0ff2fe229cc276",
+    "records": 300,
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "schema": 1,
+    "seed": 1729,
+    "tags": {
+      "asr": {
+        "correction/unknown": 60,
+        "direction/unknown": 60,
+        "mixed_speech/unknown": 60,
+        "name/unknown": 60,
+        "negation/provisional": 13,
+        "negation/unknown": 47,
+        "noise/unknown": 60,
+        "number/provisional": 13,
+        "number/unknown": 47,
+        "question/unknown": 60
+      },
+      "mt": {
+        "correction/unknown": 120,
+        "direction/unknown": 120,
+        "mixed_speech/unknown": 120,
+        "name/unknown": 120,
+        "negation/provisional": 32,
+        "negation/unknown": 88,
+        "noise/unknown": 120,
+        "number/provisional": 6,
+        "number/unknown": 114,
+        "question/unknown": 120
+      },
+      "speech_translation": {
+        "correction/unknown": 120,
+        "direction/unknown": 120,
+        "mixed_speech/unknown": 120,
+        "name/unknown": 120,
+        "negation/provisional": 26,
+        "negation/unknown": 94,
+        "noise/unknown": 120,
+        "number/provisional": 26,
+        "number/unknown": 94,
+        "question/unknown": 120
+      }
+    }
+  },
+  "review": "pending",
+  "reviewed_parent": "407dce5a6b8ff6ab1e7d80a5bcef67411c52ce83",
+  "source": {
+    "dataset": "google/fleurs",
+    "human_recheck": false,
+    "license": "CC-BY-4.0",
+    "references": "human_multiway",
+    "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+    "source_hashes": "v2v/fleurs-sha256.json"
+  },
+  "speaker_certification_expected_exit": 1,
+  "speaker_certified_clips": 0,
+  "status": "partial_speaker_identity_unavailable",
+  "tests": {
+    "existing": 34,
+    "failed": 0,
+    "fixture_scope": "Generated WAV and text, mocked HTTP. Excluded from pilot.",
+    "new": 38,
+    "passed": 72,
+    "skipped": 0
+  },
+  "training_records": 0,
+  "unique_audio_clips": 60,
+  "unique_audio_seconds": 611.14
+}

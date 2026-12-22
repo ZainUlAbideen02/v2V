@@ -1,0 +1,14 @@
+{
+  "en_us/audio/dev.tar.gz": "141cb407454d18b63ee5ee2f8d1c548125ef39457a395226e1e15b46cda68d49",
+  "en_us/audio/test.tar.gz": "21ee8a2c16f4d80f1ed46ff21b61209c2d6928b594de5758b50fddd304a08386",
+  "en_us/dev.tsv": "9d57ee7e91e9d4c92edb39f6bbea668ef8dc2a3ff96eb510d5580b2ad05d17ec",
+  "en_us/test.tsv": "74c046239374deeb60fa63f258f907388093a32bcaa3140965f70ef05c79f7ca",
+  "ur_pk/audio/dev.tar.gz": "93886d022ad08dcf293c4660e65a64b3896ecf8447c654857dde54e03301701a",
+  "ur_pk/audio/test.tar.gz": "9abccaa2f923dff00996ac0362ae6f33c2a2883210d147b2f3e0d8413e64a987",
+  "ur_pk/dev.tsv": "80fe94d485d78e6277af6ca308c5ceb40f9a19352907cfada9ed07006ac20eed",
+  "ur_pk/test.tsv": "39cd4fd14ddcf730a9f2ddfd590181255555ba060a53506dcff598a8b9ecc476",
+  "vi_vn/audio/dev.tar.gz": "4447b806a87b02627f59ff154418618f4de6439c00cce506e837548ecfb5837e",
+  "vi_vn/audio/test.tar.gz": "143d4e84211c24026f781dc5b057bcaf368fbf9852fca29604d4c45fc70b5a8a",
+  "vi_vn/dev.tsv": "c9bc17cede9765b1c75cb7a608f7066cb6bb6f8245cc75d721a5217a5dffb414",
+  "vi_vn/test.tsv": "eb744c2be5f677b49c35527d428a4f647294bd0f67abd790c296e91efaaffb93"
+}

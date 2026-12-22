@@ -1,8 +1,20 @@
-# V2V · Local Mac baseline
+# V2V · Local multilingual evaluation
 
-V2V aims to translate conversations while people speak. Phase 1 measures FP32 matrix multiplication and synthetic audio handling on Apple silicon. The CLI also checks device visibility. No model, microphone, playback, credentials or dataset is needed. Independent review is pending.
+V2V aims to translate conversations while people speak. Phase 1 measures FP32 matrix multiplication and synthetic audio handling on Apple silicon. The CLI also checks device visibility. No model, microphone, playback, credentials or dataset is needed. The reviewer accepted Phase 1 at 407dce5.
 
 Start with the [measured results](reports/phase-1/README.md), [project context](PROJECT_CONTEXT.md), [roadmap](ROADMAP.md), [decisions](DECISIONS.md) and [work log](PROGRESS.md).
+
+## Phase 2 · Current review
+
+The [evaluation pilot](reports/phase-2/README.md) contains 60 real recordings, 120 multiway text records and 120 linked speech-to-text references across Urdu, Vietnamese and English. The data stays local. Speaker separation is unverified. Review the [source terms](reports/phase-2/SOURCES.md) and [schema](reports/phase-2/SCHEMA.md) before use. No speech recognition work has started.
+
+With the verified cache, run the commands below offline. For a fresh checkout see the pilot's explicit acquisition step and byte budget.
+
+```zsh
+.venv/bin/python -m v2v.evaluation inspect
+.venv/bin/python -m v2v.evaluation build
+.venv/bin/python -m v2v.evaluation verify
+```
 
 ## Set up once
 
@@ -21,9 +33,9 @@ PY="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/py
 
 The version snapshot includes pip and transitive packages. The five direct dependencies are in requirements.txt. No global installation or shell activation is needed. Keep the base interpreter available for the lifetime of this venv.
 
-## Reproduce from a new terminal
+## Tests and Phase 1 benchmarks
 
-Open a native terminal at the checkout root. Run each line independently.
+Open a native terminal at the checkout root. For historical Phase 1 verification use the matching source at commit 407dce5a6b8ff6ab1e7d80a5bcef67411c52ce83. Later Python files change the digest. Coordinate before changing a shared checkout.
 
 ```zsh
 .venv/bin/python -m pytest -q

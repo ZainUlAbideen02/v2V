@@ -1,4 +1,6 @@
-# Decisions · Phase 1
+# Decisions
+
+## Phase 1
 
 - **Execution and collaboration.** Run locally on the Mac to keep audio and compute under the owner's control. GitHub holds reviewed source, sanitized documentation and small evidence. Use phase branches and independent reruns. Revisit hosting only with explicit changes to the local-only constraint.
 - **Compatibility.** Reuse native CPython 3.12.16 via a project venv. The available Apple 3.9.6 is outside current PyTorch guidance. The cached base may move, so retain a pinned PyPI snapshot and document the replacement procedure. No new package manager, CUDA stack or global changes.
@@ -7,3 +9,10 @@
 - **Measurement.** Use synchronized single multiplies with fixed inputs and a preallocated output. Compare final outputs against the first CPU result using absolute and relative tolerances of 0.0001 to allow FP32 accumulation differences, including values near zero. Report sampled memory and interpolated percentiles. Revisit batching, transfer costs and longer runs for pipeline measurements.
 - **Audio.** Independent signals avoid conflating conversion with resampling. Keep the short tail. A bounded FIFO drops its oldest item under deliberate overload to limit delay. For real speech, measure lost meaning before adopting a drop policy. The fast offline loop cannot demonstrate wall-clock stability.
 - **Architecture.** A modular cascade exposes component errors and makes revisions observable. Direct candidates may reduce cumulative delay. Compare both before choosing per language. Prefer a simple timing policy until held-out results justify extra training or speculative synthesis.
+
+## Phase 2 · 2026-12-22 UTC
+
+- Select the pinned CC BY 4.0 FLEURS release for matching priority-language and control coverage. The [source audit](reports/phase-2/SOURCES.md) records the alternatives and rights. Public bounded archive prefixes limit transfer but introduce order bias. Revisit when a larger sampling frame is authorized.
+- Keep original dev/test boundaries. Shared source text IDs justify multiway alignment. Never classify a shared English source as proof of a direct Urdu–Vietnamese translation. Count repeated directional views separately from unique recordings.
+- Keep audio outside speaker certification because the indexes lack reliable speaker groups. Reconsider when trustworthy metadata or a suitably licensed replacement becomes available. No speaker embeddings. Content checks cannot establish speaker identity.
+- Preserve raw UTF-8 prompts and original float32 WAVs. Validate files against the pinned indexes on every offline rebuild. Keep data and record-level exclusions private. Aggregate evidence and source checksums support review without redistributing the corpus.

@@ -24,3 +24,7 @@ Keep execution, training, data and models local. Use GitHub for code, sanitized 
 - Revisit SeamlessStreaming, StreamSpeech, Hibiki and LIVoice-Simul for direct comparisons. Evaluate wait-k, LocalAgreement, AlignAtt, EMMA and stable-prefix training. Compare rules, boosted trees and recurrent policies using agreement, negation, ASR confidence, names and playback backlog. Speculative audio would need a discardable pre-play queue.
 - Investigate FLEURS, Common Voice, CoVoST, FLORES, MuST-C and OPUS. Verify licenses, availability, language directions, split integrity, consent and provenance before use. Start small. Consider English, Urdu, Vietnamese, Arabic, Japanese, Spanish, Mandarin and German as evaluation languages.
 - These are leads. Verify primary sources, versions, model cards, streaming support, language coverage, license scope and measured local cost before selecting anything. Research novelty remains open.
+
+## Phase 2 evidence
+
+The owner and reviewer cleared dataset preparation after Phase 1. The [multilingual pilot](reports/phase-2/README.md) uses FLEURS read speech and shared human-written references in Urdu, Vietnamese and English. Multiway alignment supports evaluation in either direction. Speaker diversity and dev/test separation remain unknown. Treat source tags as provisional. Keep test examples away from rule design, tuning and training. The pilot provides no evidence of model quality, translation latency or conversational readiness.
