@@ -29,3 +29,6 @@ Compare whole, direct incremental and explicitly pivoted M2M100 requests on iden
 ## Phase 5 · 2026-12-22 UTC
 
 Use the installed eSpeak NG formant engine for local phrase requests and native PCM callbacks. Require the exact selected profile, dictionary and verified wheel data. Preserve each upstream commit as a whole. Compare individual and paired phrases. Use an explicitly paced silent sink on a minute exercise and a virtual drain for bulk replay. Keep generated audio private. A bounded audio queue can still leave source text waiting. Evaluate scheduling, pronunciation and safety before any integration or distribution.
+
+## 2026-12-22 UTC · Silent research
+Preserve measured modules for historical reproduction. Wrap recognition to retract contradictory tentative stability. Isolate the old policy as a historical test. No model hypothesis can authorize live delivery. Prefer bounded local replay and explicit cancellation over accumulated work.

@@ -37,3 +37,6 @@ A local multilingual model retranslates available text prefixes, using explicit 
 ## Phase 3 and 5 evidence
 
 Recognition emitted partials on paced development speech, with frequent revisions and stability conflicts. The [synthesis component](reports/phase-5/README.md) produced actual PCM for four generic language profiles and replayed earlier commitments with a silent sink. Sustained overproduction delayed input despite a bounded audio queue. Neither early ASR partials nor early output from original phrase fixtures establish safe early translation. Independent review must precede Phase 6.
+
+## 2026-12-22 UTC
+The independent baseline review cleared offline integration through Phase 12. A final model string may be wrong. Experimental rendering has no delivery permission. No live or public use is approved.
