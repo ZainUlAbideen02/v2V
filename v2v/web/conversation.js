@@ -10,7 +10,7 @@ settings.innerHTML=`<legend>Replay settings</legend>
 document.querySelector(".controls").append(settings)
 const stages=document.createElement("details")
 stages.append(node("summary","Supervised conversation · locked"))
-details.before(stages)
+details.after(stages)
 const normalPrefs=prefs
 const originalDraw=draw
 const originalAct=act
@@ -33,6 +33,9 @@ function configStatus(){
 }
 draw=()=>{
  originalDraw()
+ if(session&&!session.solo){
+   if(!lab.isConnected)$("room").append(lab)
+ }else lab.remove()
  if(!catalog)$("run").disabled=true
  configStatus()
  for(const item of session?.preflight||[]){
@@ -107,7 +110,6 @@ lab.innerHTML=`<summary>Generated media rehearsal</summary>
  <div class="row"><button id="arm">Arm generated test</button><button id="tone">Send test signal</button>
  <button id="analyze">Analyze incoming</button><button id="disarm">Revoke test</button></div>
  <p role="status" id="testStatus">Off</p>`
-$("room").append(lab)
 let lease=null
 const resetTest=()=>{
  lease=null
