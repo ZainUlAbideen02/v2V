@@ -23,3 +23,7 @@ Read reports/OVERNIGHT.md, verify the branch and coordinate handoff before chang
 ### Phase 13 · 2026-12-23 UTC · Paired model evaluation
 
 Small improves development recognition at higher cost. Keep Tiny and greedy defaults. See [evidence](reports/phase-13/README.md). Live delivery and publication remain closed.
+
+### Phase 14 · 2026-12-23 UTC · Causal shadow comparison
+
+The experimental policy defers all natural histories. Keep it isolated. See [evidence](reports/phase-14/README.md). Live delivery and publication remain closed.
