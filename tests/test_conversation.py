@@ -192,3 +192,19 @@ def test_clause_requires_independent_revision_and_safe_context():
 def test_unassessed_script_and_direction_are_distinct():
     p=Decision("en","en-US")
     assert p.push("A","B",0,10)["reason"]=="unassessed"
+
+def test_preflight_is_purpose_and_generation_scoped():
+    from v2v.supervised import Preflight,Scope
+    from time import monotonic
+    g=Preflight()
+    a=dict(room="r",id="a",src="xx",dst="xx",epoch=0)
+    b=dict(a,id="b",dst="yy")
+    key=Scope("r","a","b","capture","xx","yy",0,0,"unassigned")
+    # Isolated mock grant. Even two matching grants cannot attach a device.
+    g._expires[key]=monotonic()+1
+    checks=g.status(a,[b])
+    assert checks[0]["granted"]==1 and not any(r["available"] for r in checks)
+    assert not any(r["granted"] for r in checks[1:])
+    assert g.status(a,[dict(b,epoch=1)])[0]["granted"]==0
+    g.revoke("b")
+    assert not g._expires

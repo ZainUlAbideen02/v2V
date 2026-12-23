@@ -34,6 +34,11 @@ draw=()=>{
  originalDraw()
  if(!catalog)$("run").disabled=true
  configStatus()
+ for(const item of session?.preflight||[]){
+   const el=stages.querySelector('[data-stage="'+item.purpose+'"]')
+   const summary=item.purpose+" · "+item.granted+"/"+item.required+" grants · locked"
+   if(el&&el.textContent!==summary)el.textContent=summary
+ }
  const views=Object.values(session?.feeds||{})
  const cards=$("feeds").querySelectorAll("article")
  views.forEach((f,i)=>{
@@ -75,7 +80,9 @@ fetch("/inventory").then(r=>r.json()).then(data=>{
  $("profile").value=catalog.defaultProfile
  $("profile").disabled=false
  for(const [purpose,why] of Object.entries(catalog.supervised)){
-   stages.append(node("strong",purpose),node("p",why))
+   const headline=node("strong",purpose+" · locked")
+   headline.dataset.stage=purpose
+   stages.append(headline,node("p",why))
  }
  stages.append(node("p","No device permissions, recording or active grants. Stop clears pending work. Revoke & leave closes your session."))
  function ready(){
