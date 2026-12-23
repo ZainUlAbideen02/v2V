@@ -127,7 +127,10 @@ def trace(row):
         if k in parents:
             p=events[e["parent"]-1]
             require(p["kind"]==parents[k] and p["end"]==e["end"] and p.get("dst",d)==d)
-        if k=="mt":require(e["text"].strip() and len(e["attempts"])<=2)
+        if k=="mt":
+            require(e["text"].strip() and len(e["attempts"])<=2)
+            if e.get("clause"):
+                require(not e["final"] and p["stable"].startswith(e["clause"]))
         if k=="decision":
             require(bool(e["delta"])==e["eligible"])
             if e["eligible"]:
@@ -136,7 +139,12 @@ def trace(row):
                 require((a,b)==(e["source_start"],e["target_start"]))
                 require(e["source_end"]>a and e["target_end"]==b+len(units(e["delta"])))
                 require("".join(units(p["text"])[b:e["target_end"]])==e["delta"])
-                require(e["source_end"]<=len(units(events[p["parent"]-1]["stable"])))
+                asr=events[p["parent"]-1]
+                require(e["source_end"]<=len(units(asr["stable"])))
+                if e["reason"]=="stable_clause":
+                    require(e["delta"]==p["text"] and e["source_end"]==len(units(p["clause"])))
+                    require(any(prev["kind"]=="asr" and prev["text"].startswith(p["clause"])
+                                and prev["end"]<asr["end"] for prev in events[:asr["id"]-1]))
                 spans[d]=(e["source_end"],e["target_end"])
             if e["diagnostic"]:require(p["final"] and not spans[d][1])
             if e["eligible"] or e["diagnostic"]:admitted.add(i)
@@ -251,7 +259,11 @@ def duplex(meta,records):
         groups[key].append(row)
         if entry["gap"]>2000:interrupted+=1
         else:usable[key].append(row)
+    failed_by_route=Counter(r["src"]+"-"+r["dst"] for r in records if r["state"]!="complete" or
+                             r["row"].get("queue",{}).get("drops"))
+    reciprocal=0
     for left,right in zip(records[::2],records[1::2],strict=True):
+        reciprocal+=all(z["receipt"].get("early") and z["gap"]<=2000 for z in (left,right))
         a,b=left["row"],right["row"]
         require(left["src"]==right["dst"] and left["dst"]==right["src"])
         if not a or not b:continue
@@ -260,7 +272,7 @@ def duplex(meta,records):
     require(len(records)==(6 if meta["kind"]=="authored" else 6*sizes[meta["settings"]["scope"]]))
     result=summary([r for v in groups.values() for r in v],legacy)
     clean=summary([r for v in usable.values() for r in v],legacy)
-    return dict(attempted=len(records),faults=faults,errors=len(records)-result["n"],all_active=result,interrupted=interrupted,uninterrupted=clean,
+    return dict(attempted=len(records),reciprocal=reciprocal,failed_by_route=failed_by_route,faults=faults,errors=len(records)-result["n"],all_active=result,interrupted=interrupted,uninterrupted=clean,
                 routes={k:summary(v,legacy) for k,v in groups.items()})
 
 
