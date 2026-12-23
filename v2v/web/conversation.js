@@ -113,7 +113,7 @@ lab.innerHTML=`<summary>Generated media rehearsal</summary>
 let lease=null
 const resetTest=()=>{
  lease=null
- $("testStatus").textContent="Off"
+ lab.querySelector("#testStatus").textContent="Off"
 }
 async function media(op,data={}){
  const res=await fetch("/media",{method:"POST",headers:{"X-V2V":"local","Content-Type":"application/json"},
@@ -145,7 +145,7 @@ async function testMedia(action){
    const grant=await media("generated")
    if(s.key!==session?.key||s.epoch!==session.epoch)return
    lease={...grant,key:s.key,expires:performance.now()+60000}
-   $("testStatus").textContent="Armed · synthetic only"
+   lab.querySelector("#testStatus").textContent="Armed · synthetic only"
    return
   }
   const current=lease
@@ -169,15 +169,15 @@ async function testMedia(action){
     for(let j=1;j<x.length;j++)if(x[j-1]>0&&x[j]<0)cycles++
    }
   }
-  if(valid())$("testStatus").textContent=action==="tone"?"Sent 4800 synthetic samples":
+  if(valid())lab.querySelector("#testStatus").textContent=action==="tone"?"Sent 4800 synthetic samples":
        "Received 4800 samples · "+cycles*10+" Hz · silent"
  }catch{
    resetTest()
    if(session?.key===s?.key&&session)await media("revoke").catch(()=>{})
-   $("testStatus").textContent="Test unavailable. Use two unmuted tabs with AudioData support and rearm both."
+   lab.querySelector("#testStatus").textContent="Test unavailable. Use two unmuted tabs with AudioData support and rearm both."
  }
 }
-for(const id of ["arm","tone","analyze","disarm"])$(id).onclick=()=>testMedia(id)
+for(const id of ["arm","tone","analyze","disarm"])lab.querySelector("#"+id).onclick=()=>testMedia(id)
 new MutationObserver(()=>{
  if(lease&&(lease.key!==session?.key||lease.generation!==session.epoch||performance.now()>=lease.expires))resetTest()
 }).observe($("status"),{childList:true})
