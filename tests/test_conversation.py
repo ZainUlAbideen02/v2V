@@ -67,3 +67,35 @@ def test_non_space_and_backlog():
     p=Decision("en","en")
     p.push("Rain falls softly","Rain falls softly",0,10)
     assert p.push("Rain falls softly today","Rain falls softly today",17,20,debt=2000)["reason"]=="backlog"
+
+def test_word_boundary_and_punctuation_revision():
+    for tail,expected in [(" today","Rain falls softly"),("ish","")]:
+        p=Decision("en","en")
+        x="Rain falls softly"
+        p.push(x+".",x+".",0,1)
+        assert p.push(x+tail,x+tail,len(units(x)),2)["delta"]==expected
+
+def test_receiver_route_duplicate_and_cancellation():
+    import threading
+    from v2v.conversation import Receiver
+    stop=threading.Event()
+    r=Receiver(("u","s",1,"xx"),stop)
+    emitted=[]
+    args=[[(b"\x00\x04"*2400,0,0)],lambda:5,lambda kind,**k:emitted.append((kind,k))]
+    with pytest.raises(ValueError):r.consume(("u","x",1,"xx"),1,*args)
+    r.consume(r.route,1,*args)
+    assert [k for k,_ in emitted]==["pcm","playable","consumed"]
+    assert emitted[-1][1]["samples"]==2400
+    with pytest.raises(ValueError):r.consume(r.route,1,*args)
+    stop.set()
+    with pytest.raises(InterruptedError):r.consume(r.route,2,*args)
+
+def test_silence_and_slow_receiver():
+    import threading
+    from v2v.conversation import Receiver
+    for speed in (.5,2):
+        r=Receiver("route",threading.Event(),speed)
+        with pytest.raises(ValueError):
+            r.consume("route",1,[(bytes(5000),0,0)],lambda:0,lambda *a,**kw:None)
+        r.consume("route",2,[(b"\x00\x04"*22050,0,0)],lambda:0,lambda *a,**kw:None)
+        assert r.tail==1000/speed

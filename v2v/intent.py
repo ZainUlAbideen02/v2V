@@ -71,6 +71,15 @@ def boundary(old,new,hints):
                 hints.compact and len(units(old))>=5)
 
 
+def confirmed(old,new):
+    # Model punctuation after a prefix is often provisional. Keep only original
+    # graphemes and never discard a lexical change to manufacture agreement.
+    stable=common(old,new)
+    if regex.fullmatch(r"[\p{P}\s]*",old[len(stable):]):
+        return stable.rstrip()
+    return ""
+
+
 class Decision:
     def __init__(self,src,dst,registry=None,hints=None):
         self.src,self.dst=src,dst
@@ -94,6 +103,7 @@ class Decision:
         target_start=len(units(self.fixed))
         a,b=self.hints.get(self.src),self.hints.get(self.dst)
         risks=(risk(x,a),risk(y,b)) if x and y else ()
+        sx,sy=confirmed(self.x,x),confirmed(self.y,y)
         delta=""
         reason="context"
         if self.done:
@@ -112,13 +122,13 @@ class Decision:
             reason="retracted"
         elif debt>1500:
             reason="backlog"
-        elif (x and y and covered>=len(units(self.x))>start and
-              boundary(self.x,x,a) and boundary(self.y,y,b) and
+        elif (x and y and covered>=len(units(sx))>start and sy.startswith(self.fixed) and
+              boundary(sx,x,a) and boundary(sy,y,b) and
               ((x!=self.x and y!=self.y) or pause)):
-            part=self.y[len(self.fixed):]
-            if part.strip() and regex.search(r"\p{L}",part) and self.x[len(self.anchor):].strip():
+            part=sy[len(self.fixed):]
+            if part.strip() and regex.search(r"\p{L}",part) and sx[len(self.anchor):].strip():
                 delta=part
-                self.anchor,self.fixed=self.x,self.y
+                self.anchor,self.fixed=sx,sy
                 reason="pause" if pause else "agreement"
                 self.spans.append((start,len(units(self.anchor)),target_start,len(units(self.fixed))))
         revised=revision or not (x.startswith(self.x) and y.startswith(self.y))

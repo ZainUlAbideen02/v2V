@@ -1,9 +1,13 @@
-"""Research interface. Reuse the historical silent client and its control plane."""
+"""Silent product entry point with bounded, participant-local model choices."""
+import argparse
 import json
 from pathlib import Path
 from .cascade import Stack
 from .transport import server
 from .media import attach
+from .conversation_rooms import install,STAGES
+from .profiles import Profiles
+
 
 def inventory(reg,sources):
     data=json.loads(Path("reports/phase-13/summary.json").read_bytes())["result"]
@@ -17,19 +21,34 @@ def inventory(reg,sources):
                       tts=sorted(set(v["lang"] for v in data["controlled_voice"]))),
         reviewed=[],delivery=False)
 
-def build(stack):
+
+def build(stack,observe=None):
     web=Path(__file__).with_name("web")
     assets={"/"+p:((web/p).read_bytes(),"text/"+mime) for p,mime in
         [("app.js","javascript"),("style.css","css"),("research.js","javascript"),("research.css","css")]}
     template=(web/"index.html").read_text()
-    html=template.replace("</head>",'<link rel="stylesheet" href="/research.css"><script defer src="/research.js"></script></head>')
-    assets["/"]=(html.encode(),"text/html")
+    extra='<link rel="stylesheet" href="/research.css"><script defer src="/research.js"></script>'
     http=attach(server(stack,assets))
-    assets["/inventory"]=(json.dumps(inventory(stack.reg,http.rooms.sources)).encode(),"application/json")
+    info=inventory(stack.reg,http.rooms.sources)
+    if isinstance(stack,Profiles):
+        counts=install(http.rooms,observe)
+        info.update(profiles=list(stack.models),defaultProfile=stack.default,counts=counts,supervised=STAGES)
+        assets["/conversation.js"]=((web/"conversation.js").read_bytes(),"text/javascript")
+        extra+='<script defer src="/conversation.js"></script>'
+        template=template.replace("Whisper Tiny","Selected Whisper profile").replace(
+            "final-only experimental rendering","experimental buffers in an isolated silent receiver")
+    assets["/"]=(template.replace("</head>",extra+"</head>").encode(),"text/html")
+    assets["/inventory"]=(json.dumps(info).encode(),"application/json")
     return http
 
-if __name__=="__main__":
-    stack=Stack()
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--profile",choices=["tiny","small"],default="tiny")
+    try:
+        stack=Profiles(parser.parse_args().profile)
+    except (ValueError,RuntimeError,OSError):
+        raise SystemExit("Selected model unavailable. Verify local assets or explicitly choose --profile tiny.")
     try:
         http=build(stack)
         try:
@@ -40,3 +59,5 @@ if __name__=="__main__":
             http.server_close()
             http.rooms.close()
     finally:stack.close()
+
+if __name__=="__main__":main()
