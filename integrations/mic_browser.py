@@ -27,7 +27,7 @@ def main():
                 for text in ("Hello, how are you today?", "The weather is beautiful this morning."):
                     for pcm, _, _ in stack.voice.chunks("en",text,Event()):
                         out.writeframes(pcm)
-                    out.writeframes(bytes(16*rate))
+                    out.writeframes(bytes(2*rate))
             http = build(stack)
             worker = Thread(target=http.serve_forever)
             worker.start()

@@ -25,11 +25,18 @@ async function check() {
         return play.apply(this,args)
       }
     })
+    // Keep the first response in flight when the next spoken phrase begins.
+    let requests = 0
+    await p.route(url+"/phrase", async route=>{
+      if (++requests === 1) await new Promise(resolve=>setTimeout(resolve,1500))
+      await route.continue()
+    })
     await p.goto(url)
     await p.waitForSelector("#start:enabled")
     assert(await p.evaluate(()=>!window.trackStream && document.documentElement.scrollWidth<=innerWidth))
     await p.click("#start")
-    await p.waitForFunction(()=>window.outputs.length>=2)
+    await p.waitForFunction(()=>window.outputs.length>=2, null, {timeout:20000})
+    assert.equal(requests,2)
     const outputs = await p.evaluate(()=>window.outputs)
     assert.match(outputs[0][0],/hello/i)
     assert.match(outputs[1][0],/weather/i)
