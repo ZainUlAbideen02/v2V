@@ -36,3 +36,7 @@ Preserve measured modules for historical reproduction. Wrap recognition to retra
 ## 2026-12-23 UTC · Validation
 
 Use actual monotonic active replay time for the long study. Wall clock gaps consistent with sleep make it unsuitable for claiming continuous uptime. Keep the sequential baseline and compare separate deadlines for capture. Report virtual listener debt apart from capture drift. Keep all synthetic and real rendering private, with semantic delivery denied. Do not change the historical module pins to make old verification pass. Verify prior checkpoints directly from Git objects.
+
+### Phase 13 · 2026-12-23 UTC · Paired model evaluation
+
+Small improves development recognition at higher cost. Keep Tiny and greedy defaults. See [evidence](reports/phase-13/README.md). Live delivery and publication remain closed.
