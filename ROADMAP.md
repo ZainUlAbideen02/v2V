@@ -33,3 +33,7 @@ The experimental policy defers all natural histories. Keep it isolated. See [evi
 ### Phase 15 · 2026-12-23 UTC · Isolated two-way generated media
 
 Use exact synthetic packets on loopback. Physical devices remain unavailable. See [evidence](reports/phase-15/README.md). Live delivery and publication remain closed.
+
+### Phase 16 · 2026-12-23 UTC · Clocked scheduler comparison
+
+Deadline scheduling reduced start drift. Audio debt and sleep interruptions prevent promotion. See [evidence](reports/phase-16/README.md). Live delivery and publication remain closed.
