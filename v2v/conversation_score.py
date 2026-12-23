@@ -77,7 +77,7 @@ def paired(rows):
             name=f'{r["src"]}/{r["control"]}/{int(r["calibrated"])}'
             require(name not in controls)
             a=r["asr"]
-            values=dict(words=len(a["text"].split()),active=bool(a["events"][:-1]),ms=a["elapsed"])
+            values=dict(recognized_words=len(a["text"].split()),active=bool(a["events"][:-1]),ms=a["elapsed"])
             if r["control"] not in ("silence","noise_only"):
                 values.update(errors(ref["transcript"],a["text"]))
             controls[name]=values
@@ -214,6 +214,7 @@ def duplex(meta,records):
     usable=defaultdict(list)
     seen=set()
     interrupted=0
+    faults=Counter()
     ids=set()
     for entry in records:
         row=entry["row"]
@@ -223,6 +224,11 @@ def duplex(meta,records):
         seen.add((key,entry["index"]))
         if entry["state"]=="error":
             require(not row or "failure" in row)
+            faults[(row or {}).get("message","worker_error")]+=1
+            continue
+        if legacy and row["queue"]["drops"]:
+            faults["incomplete_audio"]+=1
+            faults["dropped_frames"]+=row["queue"]["drops"]
             continue
         require(row["src"]==src and row["targets"]==[dst] and entry["state"]=="complete")
         if meta["kind"]!="authored":
@@ -254,7 +260,7 @@ def duplex(meta,records):
     require(len(records)==(6 if meta["kind"]=="authored" else 6*sizes[meta["settings"]["scope"]]))
     result=summary([r for v in groups.values() for r in v],legacy)
     clean=summary([r for v in usable.values() for r in v],legacy)
-    return dict(attempted=len(records),errors=len(records)-result["n"],all_active=result,interrupted=interrupted,uninterrupted=clean,
+    return dict(attempted=len(records),faults=faults,errors=len(records)-result["n"],all_active=result,interrupted=interrupted,uninterrupted=clean,
                 routes={k:summary(v,legacy) for k,v in groups.items()})
 
 

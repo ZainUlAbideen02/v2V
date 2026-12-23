@@ -42,7 +42,7 @@ draw=()=>{
   if(!note){note=node("p","");note.className="receipt";cards[i].append(note)}
   const reason={critical:"Correction or sensitive term",unassessed:"Language risk unassessed",
     backlog:"Audio queue full",conflict:"Earlier candidate contradicted",context:"Waiting for more context",
-    retracted:"Recognition revised",unsupported:"Route unavailable",agreement:"Matching revisions",
+    retracted:"Recognition revised",unsupported:"Route unavailable",agreement:"Matching revisions",stable_clause:"Stable source clause · translation unreviewed",
     pause:"Stable through a pause"}[f.reason]||"Waiting for evidence"
   const receipt=f.verified?(f.candidate?"Candidate buffer":"Final diagnostic buffer")+
       " · "+f.samples+" samples checked"+(f.early?" · before scheduled end":""):"No verified buffer yet"

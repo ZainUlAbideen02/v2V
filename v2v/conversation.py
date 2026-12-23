@@ -157,20 +157,21 @@ def run(stack,x,src,targets,*,profile,retry=False,calibrated=False,stop=None,sen
             if stop.is_set():
                 raise InterruptedError
             start=now()
-            result=translate(stack.mt,asr["text"],src,dst,retry)
+            p=policies[dst]
+            clause="" if final or asr["conflict"] else p.clause(asr["text"],asr["stable"])
+            result=translate(stack.mt,clause or asr["text"],src,dst,retry)
             end=asr["end"]
             if result["error"]:
                 emit("failure",end,asr["id"],dst=dst,final=final,**result)
                 continue
-            mt=emit("mt",end,asr["id"],dst=dst,final=final,age=start-asr["ms"],**result)
+            mt=emit("mt",end,asr["id"],dst=dst,final=final,age=start-asr["ms"],clause=clause,**result)
             if asr["id"]!=latest and not final:
                 emit("superseded",end,mt["id"],dst=dst)
                 continue
-            p=policies[dst]
             sink=sinks[dst]
             debt=max(0,sink.tail-now())
             decision=p.push(asr["text"],mt["text"],len(units(asr["stable"])),now(),
-                            final,debt,pause=asr["pause"],revision=asr["conflict"])
+                            final,debt,pause=asr["pause"],revision=asr["conflict"],clause=clause)
             eligible=bool(decision["delta"])
             # A legacy final probe is never a commitment. Do not replay committed
             # prefixes or render any remainder after a conflicting decision.

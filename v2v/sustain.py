@@ -12,7 +12,11 @@ from .rehearse import FILES
 def workload(stack,minutes):
     items=clips()
     groups={s:[c for c in items if c["language"]==s] for s in sorted({r["language"] for r in items})}
-    legs=routes(stack.reg)
+    # Alternate target queues, preserving every declared pilot direction.
+    available=routes(stack.reg)
+    destinations=sorted({b for a,b in available})
+    queues=[[pair for pair in available if pair[1]==d] for d in destinations]
+    legs=[q[i] for i in range(max(map(len,queues))) for q in queues if i<len(q)]
     due=i=0
     while due<minutes*60000:
         src,dst=legs[i%len(legs)]
