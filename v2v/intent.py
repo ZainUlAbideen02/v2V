@@ -97,7 +97,27 @@ class Decision:
         self.last=-1
         self.spans=[]
 
-    def push(self,x,y,covered,ms,end=False,debt=0,*,pause=False,revision=False):
+    def clause(self,x,stable):
+        """An intact source clause confirmed by a growing, later ASR revision.
+
+        Translate just this unit, once, independently of a volatile full-caption
+        translation. This is evidence about source stability, not target fidelity.
+        """
+        a=self.hints.get(self.src)
+        if (self.done or self.fixed or self.conflict or not self.supported or
+                not a or self.dst not in self.hints or risk(x,a) or not x.startswith(stable)):
+            return ""
+        shared=common(self.x,stable)
+        match=regex.match(r"^.+?[.!。۔](?=\s|$|[\p{Han}\p{Hiragana}])",shared)
+        if not match or len(units(x))<=len(units(self.x)):
+            return ""
+        part=match.group()
+        if not boundary(part,x,a) or not regex.search(r"\p{L}",x[len(part):]):
+            return ""
+        length=len(units(part)) if a.compact else len(regex.findall(r"[\p{L}\p{M}]+",part))
+        return part if length>=3 else ""
+
+    def push(self,x,y,covered,ms,end=False,debt=0,*,pause=False,revision=False,clause=""):
         if ms<self.last or not 0<=covered<=len(units(x)):
             raise ValueError("invalid decision clock or coverage")
         self.last=ms
@@ -133,6 +153,13 @@ class Decision:
             reason="retracted"
         elif debt>1500:
             reason="backlog"
+        elif clause:
+            if (not end and y.strip() and clause==self.clause(x,"".join(units(x)[:covered]))
+                    and regex.search(r"\p{L}",y) and not risk(y,b)):
+                self.anchor,self.fixed=clause,y
+                delta=y
+                reason="stable_clause"
+                self.spans.append((0,len(units(clause)),0,len(units(y))))
         elif (x and y and covered>=len(units(sx))>start and sy.startswith(self.fixed) and
               boundary(sx,x,a) and boundary(sy,y,b) and
               ((x!=self.x and y!=self.y) or pause)):
