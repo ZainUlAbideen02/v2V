@@ -40,3 +40,7 @@ Recognition emitted partials on paced development speech, with frequent revision
 
 ## 2026-12-22 UTC
 The independent baseline review cleared offline integration through Phase 12. A final model string may be wrong. Experimental rendering has no delivery permission. No live or public use is approved.
+
+## 2026-12-23 UTC · Local prototype
+
+The loopback app uses independent source preferences and per-listener subscriptions with ephemeral captions. Replays use verified development audio only. The 30-minute active test exposed substantial cumulative lag in sequential scheduling. Distinguish capture backlog, source schedule slip, private buffer availability and simulated consumption. Human semantic assessment, true simultaneous safety, actual audio I/O and distribution review remain open.

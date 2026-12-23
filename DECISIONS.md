@@ -32,3 +32,7 @@ Use the installed eSpeak NG formant engine for local phrase requests and native 
 
 ## 2026-12-22 UTC · Silent research
 Preserve measured modules for historical reproduction. Wrap recognition to retract contradictory tentative stability. Isolate the old policy as a historical test. No model hypothesis can authorize live delivery. Prefer bounded local replay and explicit cancellation over accumulated work.
+
+## 2026-12-23 UTC · Validation
+
+Use actual monotonic active replay time for the long study. Wall clock gaps consistent with sleep make it unsuitable for claiming continuous uptime. Keep the sequential baseline and compare separate deadlines for capture. Report virtual listener debt apart from capture drift. Keep all synthetic and real rendering private, with semantic delivery denied. Do not change the historical module pins to make old verification pass. Verify prior checkpoints directly from Git objects.

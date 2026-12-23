@@ -85,7 +85,7 @@ class Rooms:
                 self.start(key)
             elif op not in ("join","solo","create","poll"):
                 raise ValueError("Unknown operation")
-            peers=[dict(id=p["id"],src=p["src"],dst=p["dst"],muted=p["muted"],state=p["state"])
+            peers=[dict(id=p["id"],src=p["src"],dst=p["dst"],muted=p["muted"],text=p["text"],state=p["state"])
                    for p in self.members.values() if p["room"]==m["room"]]
             return dict(key=key,room=m["room"],id=m["id"],solo=m["solo"],muted=m["muted"],
                         state=m["state"],peers=peers,feeds={k:v.copy() for k,v in m["feeds"].items()})
@@ -103,16 +103,15 @@ class Rooms:
             self.validate(m["src"],p["dst"],p["text"])
         targets=sorted({self.members[k]["dst"] for k in audience})
         only_text=all(self.members[k]["text"] for k in audience)
-        if not only_text and any(not self.stack.reg.route(m["src"],d)["tts"]["available"] for d in targets):
-            raise ValueError("Voice unavailable. All listeners must select captions only")
+        caption_targets=set(targets)-{self.members[k]["dst"] for k in audience if not self.members[k]["text"]}
         stop=threading.Event()
         self.active[key]=(stop,audience)
         m["state"]="running"
         for k in audience:
             self.members[k]["feeds"][m["id"]]=dict(src=m["src"],dst=self.members[k]["dst"],stage="waiting")
-        self.pool.submit(self.worker,key,m["id"],m["src"],targets,only_text,stop,audience)
+        self.pool.submit(self.worker,key,m["id"],m["src"],targets,only_text,caption_targets,stop,audience)
 
-    def worker(self,key,speaker,src,targets,only_text,stop,audience):
+    def worker(self,key,speaker,src,targets,only_text,caption_targets,stop,audience):
         def send(e):
             with self.lock:
                 if stop.is_set():
@@ -129,9 +128,11 @@ class Rooms:
                     if kind=="asr":
                         feed.update(source=e["text"],stable=e["stable"],conflict=e["conflict"])
                     elif kind=="mt":
-                        feed.update(target=e["text"],final=e["final"])
+                        feed.update(target=e["text"],final=e["final"],error="")
                     elif kind=="failure":
-                        feed.update(error=e["error"],target="")
+                        feed.update(error=e["error"])
+                        if e["error"] not in ("silent","render_failed"):
+                            feed["target"]=""
                     elif kind=="input_end":
                         feed["end"]=e["ms"]
                     elif kind=="playable":
@@ -142,9 +143,11 @@ class Rooms:
         try:
             clip=next(c for c in self.items if c["language"]==src)
             r=self.stack.run(signal(clip),src,targets,stop=stop,send=send,stride=2,
-                             mode="text" if only_text else "incremental")
+                             mode="text" if only_text else "incremental",caption_targets=caption_targets)
             with self.lock:
                 if not stop.is_set():
+                    for k in audience:
+                        self.members[k]["feeds"][speaker]["backlog"]=round(r["queue"]["backlog_ms"])
                     self.runs.append(dict(src=src,targets=targets,asr=r["calls"],listeners=len(audience),
                         mt=sum(e["kind"] in ("mt","failure") for e in r["events"]),
                         pcm=sum(e["kind"]=="drain" for e in r["events"]),elapsed=r["elapsed"],
