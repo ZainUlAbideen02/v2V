@@ -4,6 +4,7 @@ from pathlib import Path
 from .trials import ROOT,REPORT,MANIFEST,sha,encode
 from .conversation_score import paired,duplex,sustained,require,refs,errors
 from .assessment import policy
+from .audit_runs import stats
 
 DEST=REPORT/"results.json"
 MODULES=["v2v/"+n+".py" for n in ("intent","assessment","conversation_score","conversation_report",
@@ -59,6 +60,30 @@ def result(file):
     return dict(sha256=sha(data),meta=meta,report=report)
 
 
+def matched(experiments,profile):
+    def views(kind):
+        runs=[name for name,d in experiments.items()
+              if d["meta"]["kind"]==kind and d["meta"]["settings"]["profile"]==profile
+              and d["meta"]["settings"]["scope"]=="all" and not d["report"].get("incomplete")
+              and not d["report"]["interrupted"]]
+        records=list(map(json.loads,(ROOT/max(runs)).read_bytes().splitlines()))[1:]
+        return max(runs),{(r["src"],r["dst"],r["index"]):r for r in records}
+    before,a=views("legacy")
+    after,b=views("duo")
+    require(a.keys()==b.keys())
+    pairs=[]
+    for key,x in a.items():
+        y=b[key]
+        if x["state"]!="complete" or y["state"]!="complete" or x["row"]["queue"]["drops"]:
+            continue
+        require(x["row"]["frames"]==y["row"]["frames"])
+        if x["receipt"]["playable"] and y["receipt"]["playable"]:
+            pairs.append((x["receipt"]["playable"],y["receipt"]["playable"]))
+    return dict(before=before,after=after,attempted=len(a),paired=len(pairs),
+                private_playable=[stats(s) for s in zip(*pairs)],
+                visible_candidate_finals=sum(r["receipt"]["caption"] for r in b.values()))
+
+
 def generate(files):
     require(len(files)==len(set(files)))
     experiments={file:result(file) for file in files}
@@ -71,7 +96,7 @@ def generate(files):
     require(scores["candidate_correction"]["emitted"]==0 and scores["challenge/candidate"]["forbidden"]==0)
     require(scores["benign/candidate"]["scripted_useful"]>0)
     return dict(version=1,delivery=False,reviewed=False,sources=digest(MODULES),
-                policy=scores,experiments=experiments)
+                policy=scores,matched={p:matched(experiments,p) for p in ("tiny","small")},experiments=experiments)
 
 
 def verify_report():
