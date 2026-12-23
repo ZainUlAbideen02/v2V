@@ -7,6 +7,7 @@ from .transport import server
 from .media import attach
 from .conversation_rooms import install,STAGES
 from .profiles import Profiles
+from .intent import resources
 
 
 def inventory(reg,sources):
@@ -32,7 +33,7 @@ def build(stack,observe=None,*,fixtures=None):
     info=inventory(stack.reg,http.rooms.sources)
     if isinstance(stack,Profiles):
         counts=install(http.rooms,observe,fixtures)
-        info.update(profiles=list(stack.models),defaultProfile=stack.default,counts=counts,supervised=STAGES)
+        info.update(profiles=list(stack.models),timingHints=sorted(resources()),defaultProfile=stack.default,counts=counts,supervised=STAGES)
         assets["/conversation.js"]=((web/"conversation.js").read_bytes(),"text/javascript")
         extra+='<script defer src="/conversation.js"></script>'
         template=template.replace("Whisper Tiny","Selected Whisper profile").replace(
