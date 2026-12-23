@@ -52,3 +52,7 @@ Use exact synthetic packets on loopback. Physical devices remain unavailable. Se
 ### Phase 16 · 2026-12-23 UTC · Clocked scheduler comparison
 
 Deadline scheduling reduced start drift. Audio debt and sleep interruptions prevent promotion. See [evidence](reports/phase-16/README.md). Live delivery and publication remain closed.
+
+### Phase 17 · 2026-12-23 UTC · Validate the local silent research app
+
+Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 tests and seven real integrations. Coordinate checkout handoff before edits. See [evidence](reports/phase-17/README.md). Live delivery and publication remain closed.
