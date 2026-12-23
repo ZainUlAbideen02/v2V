@@ -56,3 +56,10 @@ Deadline scheduling reduced start drift. Audio debt and sleep interruptions prev
 ### Phase 17 · 2026-12-23 UTC · Validate the local silent research app
 
 Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 tests and seven real integrations. Coordinate checkout handoff before edits. See [evidence](reports/phase-17/README.md). Live delivery and publication remain closed.
+
+## 2026-12-23 UTC · Phase 18
+
+- Keep Tiny as the lower-compute default. Small, quiet detection and cap retry remain explicit. Never fetch, substitute or mutate a participant’s loaded model on a profile change.
+- Separate a stable clause request from the whole provisional caption. Preserve critical-cue, unknown-language and revision deferrals at finality. Retain the noneligible full final probe for diagnostic compatibility when no prior span exists. Withhold long decoder loops, and never send any model PCM to a participant.
+- Measure against source frame deadlines. Raising the capture bound from three to eight seconds preserved inputs under concurrent Small decoding but increased visible delay. Keep busy and failed inputs in the denominator. A lower median among survivors cannot clear reliability.
+- Keep the HTTP generated-media test and local AudioData decoding separate from in-process inference. No external discovery, active device grants or human certification. [Phase 18](reports/phase-18/README.md).

@@ -39,3 +39,7 @@ Deadline scheduling reduced start drift. Audio debt and sleep interruptions prev
 ### Phase 17 · 2026-12-23 UTC · Validate the local silent research app
 
 Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 tests and seven real integrations. Coordinate checkout handoff before edits. See [evidence](reports/phase-17/README.md). Live delivery and publication remain closed.
+
+## 2026-12-23 UTC · Phase 18 handoff
+
+Coordinate before editing phase-18/conversation. Keep private/conversation-review and private/phase-18 intact. Use `.venv/bin/python -m v2v.verify_conversation` from the root. It checks Phase 17 from the measured tree and reads the pinned Phase 18 journals. Do not overwrite reports or use any private trace as a training label. [Phase 18](reports/phase-18/README.md) remains a silent experiment pending independent review. No microphones, playback, publication or live delivery.

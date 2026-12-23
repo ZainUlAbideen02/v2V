@@ -1,6 +1,10 @@
 # V2V · Local speech translation
 
-From the repository root run `.venv/bin/python -m v2v.app`, open the printed loopback address and choose **Run local demo**. Ctrl-C stops the app. Use `.venv/bin/python -m v2v.cascade --source vi --target en` for a silent terminal demo. See the [overnight handoff](reports/OVERNIGHT.md). This is an experimental prerecorded build. No live or public approval.
+## 2026-12-23 UTC · Phase 18 silent rehearsal
+
+[Results and verification](reports/phase-18/README.md) · [Two-tab instructions](reports/phase-18/REHEARSAL.md). Use `.venv/bin/python -m v2v.verify_conversation` for engineering checks. The optional Small profile improves development recognition but costs more processing time. The earlier `.venv/bin/python -m v2v.app` remains available. Device and live delivery gates are closed.
+
+From the repository root run `.venv/bin/python -m v2v.product`, open the printed loopback address and choose **Run local demo**. Ctrl-C stops the app. Use `.venv/bin/python -m v2v.cascade --source vi --target en` for a silent terminal demo. See the [overnight handoff](reports/OVERNIGHT.md). This is an experimental prerecorded build. No live or public approval.
 
 
 V2V aims to translate ongoing speech. Participants independently choose input and listening languages. Models and measured capabilities determine routes. No fixed pair, preferred market or mandatory English pivot. The three pilot languages describe available development data only.
