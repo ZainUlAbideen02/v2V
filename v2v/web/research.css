@@ -1,0 +1,12 @@
+#privacy{display:flex;align-items:center;gap:9px;margin:12px 0;font-size:14px;color:#2b5755}
+#privacy::before{content:"";height:9px;width:9px;border-radius:50%;background:#166059;flex:none}
+#stop,#revoke{border-color:#992d21;color:#902417}
+#stop:hover,#revoke:hover{background:#fff1ee}
+#coverage details{margin:8px 0;padding:12px;border-radius:10px}
+#coverage p,#sessionStatus{overflow-wrap:anywhere}
+article p{unicode-bidi:plaintext;line-height:1.55}
+article strong{display:block;color:#70471b;font-size:14px}
+article i{color:#4f6568}
+.sr-only{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none}}
+@media(forced-colors:active){button,article{border:2px solid ButtonText}}
