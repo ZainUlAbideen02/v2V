@@ -105,7 +105,9 @@ def registry() -> Registry:
             installed.append(True)
         except (ImportError, ValueError, OSError):
             installed.append(False)
-        mappings.append({("jv" if c=="jw" else c): c for c in codes})
+        # Backend token names differ from public language subtags.
+        aliases = {"jw": "jv"} if stage == "asr" else {"ns": "nso"}
+        mappings.append({aliases.get(c, c): c for c in codes})
     out, missing = voice_inventory()
     if out:
         try:

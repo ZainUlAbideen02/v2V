@@ -24,8 +24,34 @@
 <div id="error" role="alert"></div>
 </div>
 <article>
-<h2>You said</h2><p id="heard" dir="auto"></p>
+<h2>What I heard</h2><p id="heard" dir="auto"></p>
 <h2 id="translatedLabel">Translation</h2><p id="translated" aria-live="polite" dir="auto"></p>
+<button id="check" hidden>Check meaning</button>
+<small id="checking" role="status"></small>
+<section id="meaning" hidden aria-live="polite">
+<h2 id="kind"></h2>
+<p id="back" dir="auto"></p>
+<small id="reason"></small>
+<small id="caution"></small>
+<small>Estimate only. The first transcript can be wrong too.</small>
+<details id="details">
+<summary>What was checked</summary>
+<small id="comparisonLabel"></small>
+<p id="comparison" dir="auto"></p>
+<small id="explainer"></small>
+<div id="difference" hidden>
+<small>Written target</small>
+<p id="written" dir="auto"></p>
+</div>
+<button id="clear">Clear result</button>
+</details>
+<div class="actions">
+<button id="copy">Copy for comparison</button>
+<a href="https://translate.google.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Google Translate ↗</a>
+</div>
+<small id="copyLabel" role="status"></small>
+<small>Pasting into Google Translate shares that text with Google.</small>
+</section>
 </article>
 <footer>Audio is processed locally and isn’t saved. Translations can be wrong.</footer>
 </main></body></html>
