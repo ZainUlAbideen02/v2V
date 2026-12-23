@@ -11,7 +11,7 @@ from .trials import journal
 from .audit_runs import require
 
 FILES=["v2v/"+p+".py" for p in ("conversation","conversation_rooms","intent","profiles",
-       "product","cascade","rehearse","room","transport","asr","media","voice","quality","mt")]
+       "product","cascade","rehearse","room","transport","asr","media","voice","quality","mt","quiet")]
 
 
 def pair(http,a,b,index,profile,legacy,observations,log):

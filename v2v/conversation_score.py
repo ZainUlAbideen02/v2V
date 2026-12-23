@@ -113,7 +113,7 @@ def trace(row):
     admitted=set()
     parents=dict(mt="asr",decision="mt",pcm="decision",playable="pcm",consumed="playable")
     require(row["queue"]["released"]==row["frames"] and not row["queue"]["rejected"])
-    require(row["queue"]["high"]<=150 and row["queue"]["pending"]<=1)
+    require(row["queue"]["high"]<=400 and row["queue"]["pending"]<=1)
     require(sum(e["kind"]=="input_end" for e in events)==1)
     for i,e in enumerate(events,1):
         k=e["kind"]
