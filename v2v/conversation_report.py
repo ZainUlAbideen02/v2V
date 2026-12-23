@@ -45,6 +45,12 @@ def result(file):
                 values.update(errors(ref["transcript"],a["text"]))
             report[r["src"]+"/"+r["control"]]=values
         require(len(report)==len(rows)==15)
+    elif kind=="legacy" and meta["settings"]["scope"]=="all" and len(rows)<18:
+        # Preserve explicit worker failures. A truncated stream without an
+        # error record is not a valid experiment, even as a partial run.
+        require(rows and rows[-1]["state"]=="error" and rows[-1]["row"] is None)
+        report=dict(incomplete=True,logged=len(rows),expected=18,
+                    failed=sum(r["state"]=="error" for r in rows))
     elif kind in ("duo","legacy","authored"):
         report=duplex(meta,rows)
     elif kind=="sustain":
@@ -56,9 +62,11 @@ def result(file):
 def generate(files):
     require(len(files)==len(set(files)))
     experiments={file:result(file) for file in files}
-    studies={(v["meta"]["kind"],v["meta"]["settings"].get("profile")) for v in experiments.values()}
+    studies={(v["meta"]["kind"],v["meta"]["settings"].get("profile")) for v in experiments.values() if not v["report"].get("incomplete")}
     require(all((k,p) in studies for p in ("tiny","small") for k in ("duo","legacy")))
     require({"paired","quiet","authored","sustain"}<={k for k,p in studies})
+    require(all(any(v["meta"]["kind"]=="sustain" and v["report"]["minutes"]==m
+                    for v in experiments.values()) for m in (1,5)))
     scores=policy()
     require(scores["candidate_correction"]["emitted"]==0 and scores["challenge/candidate"]["forbidden"]==0)
     require(scores["benign/candidate"]["scripted_useful"]>0)
