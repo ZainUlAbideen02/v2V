@@ -108,3 +108,9 @@ Reproduced missed follow-up speech in muted Chrome with two generated phrases on
 ## 2026-12-23 UTC · Local vocabulary experiment
 
 Implemented a separate Whisper prompt adapter and paired [vocabulary study](reports/phase-18/vocabulary.md). Ran 260 tests, a 16-sentence synthetic study and 30 real dev controls. Unconditional hints caused an incorrect name substitution. The guarded variant matched baseline on generated audio. No microphone behavior change.
+
+## 2026-12-23 UTC · Phase 18 Check meaning
+
+Started on a clean 406dc3e with 260 passing tests. Added an on-demand generated-voice check, explicit text fallback and manual comparison to the microphone page. Checked installed coverage and 15 extra transcription-only choices. Measured beam two and short context without changing the default. Optimized browser PCM preparation. See [results, limitations and exact commands](reports/phase-18/check-meaning.md).
+
+Passed dependency checks, 278 ordinary tests, 12 real integrations, the muted Chrome microphone suite and historical verification of 17 journals. Local only. Independent review pending.

@@ -41,7 +41,7 @@ class Whisper:
         for i, b in enumerate(x for x in range(256) if x not in printable):
             self.bytes[chr(256+i)] = b
 
-    def __call__(self, audio: np.ndarray, lang: str) -> tuple[str, str]:
+    def __call__(self, audio: np.ndarray, lang: str, *, reject_cap=False) -> tuple[str, str]:
         x = self.ct.StorageView.from_array(features(audio))
         if lang == "auto":
             tag, prob = self.model.detect_language(x)[0][0]
@@ -53,6 +53,8 @@ class Whisper:
         prompt = ["<|startoftranscript|>", f"<|{lang}|>", "<|transcribe|>", "<|notimestamps|>"]
         result = self.model.generate(x, [prompt], beam_size=1, max_length=320)[0]
         ids = result.sequences_ids[0]
+        if reject_cap and len(ids) >= 320 - len(prompt):
+            raise ValueError("Voice recognition reached token limit")
         raw = "".join(self.vocab[i] for i in ids if i < 50257)
         return bytes(self.bytes[c] for c in raw).decode("utf-8", "replace").strip(), lang
 

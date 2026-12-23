@@ -31,3 +31,15 @@ article p:empty:after{content:'—';color:#99aaa7}
 #translated{font-size:27px;line-height:1.65}
 footer{text-align:center;padding-bottom:20px}
 @media(max-width:450px){.languages{gap:5px}#swap{width:32px}select{font-size:14px;padding:5px}}
+#check,#copy,.actions a{font-size:14px;font-weight:600;color:#10534e}
+#check,#copy{background:#eff7f2;padding:9px 13px}
+#check{margin:12px 8px 0 0}
+#meaning{border-top:1px solid #e1e9e4;margin-top:16px;padding-top:16px}
+#meaning small{display:block;margin-top:5px}
+#meaning small:empty{display:none}
+#caution{color:#894811;font-weight:600}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+#clear{margin-top:10px;font-size:14px;padding:6px 10px}
+#comparison,#written{font-size:17px}
+.actions{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin:14px 0 6px}

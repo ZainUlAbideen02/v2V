@@ -75,3 +75,9 @@ Keep recognition local. No downloadable local Canto-2 model was verified. Queue 
 ## 2026-12-23 UTC · Context remains experimental
 
 Keep the existing microphone decoder. The [paired study](reports/phase-18/vocabulary.md) found more word edits with broad hints. Evaluate term recovery alongside false substitutions, full-transcript errors, latency and downstream meaning before promotion.
+
+## 2026-12-23 UTC · Check meaning
+
+Use returned PCM in a stateless loopback request. Keep the phrase slot independent and let a check yield to translation. Cap voice checks at 25 seconds and fall back explicitly to written text. Keep the last result in its originating tab on Stop. Expose manual copy and a plain external link only. Never treat a round trip as a correctness score.
+
+Keep Small greedy recognition. Beam two was slower with uneven effects across languages. Prior recognition as context increased missed terms in a small generated comparison. Expose exact same-language recognition separately from translation inventory. See [Phase 18 findings](reports/phase-18/check-meaning.md).

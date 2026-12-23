@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id)
 const src = $("src"), dst = $("dst"), start = $("start"), voice = $("voice")
 const statusLine = $("status"), error = $("error"), level = $("level")
-let current = null, routes, voices, preferVoice = true
+let current = null, routes, voices, preferVoice = true, preferredTarget = "ur"
 const names = new Intl.DisplayNames(["en"], {type:"language"})
 function nameOf(code) {
   try { return names.of(code) || code } catch { return code }
@@ -20,29 +20,112 @@ function controls() {
   voice.disabled = busy || !hasVoice
   voice.checked = hasVoice && preferVoice
   $("voiceText").textContent = hasVoice ? "Speak translations aloud" : "Text only · No local voice for this language"
-  $("translatedLabel").textContent = nameOf(dst.value) + " translation"
+  $("translatedLabel").textContent = nameOf(dst.value) +
+    (src.value!==dst.value ? " translation" : routes[src.value].length===1 ? " transcript · experimental" : " transcript")
   start.textContent = busy ? "Stop microphone" : "Start microphone"
   start.classList.toggle("active", busy)
 }
+let latest = null, checking = null
+function clearResult() {
+  checking?.abort()
+  latest = checking = null
+  $("check").hidden = $("meaning").hidden = true
+  $("check").disabled = $("details").open = false
+  for (const id of ["heard","translated","checking","back","kind","reason","caution",
+                    "comparisonLabel","comparison","written","explainer","copyLabel"])
+    $(id).textContent = ""
+}
+$("clear").onclick = clearResult
+function showCheck(item, data) {
+  const audio = !!data.heard, same = item.src === item.dst
+  const language = nameOf(item.src)
+  $("kind").textContent = audio ?
+    (same || !data.back ? "Generated voice transcript" : "Voice translated back to " + language) :
+    "Text check only" + (!same && data.back ? " · " + language : "")
+  $("back").lang = item.src
+  $("back").textContent = data.back
+  $("back").hidden = !data.back
+  $("reason").textContent = [data.reason, data.manual].filter(Boolean).join(" ")
+  $("caution").textContent = data.flags.length ? "Possible changes — compare " + data.flags.join(", ") + "." : ""
+  const label = audio ? "generated-voice transcript" : "written target text"
+  $("comparisonLabel").textContent = nameOf(item.dst) + " · " + label
+  $("comparison").lang = item.dst
+  $("comparison").textContent = data.heard || item.target
+  $("explainer").textContent = (same ? "Same language. No translation needed. " :
+    data.back ? "This is the input to the reverse translation. " : "") +
+    (audio ? "This checks the generated audio, not the speakers or what a listener understood." : "Audio was not verified.")
+  $("difference").hidden = !audio || data.heard === item.target
+  $("written").lang = item.dst
+  $("written").textContent = $("difference").hidden ? "" : item.target
+  $("copyLabel").textContent = "Copies the " + label + "."
+  $("meaning").hidden = false
+  $("check").hidden = true
+}
+$("check").onclick = async () => {
+  if (!latest || checking) return
+  const item = latest
+  const controller = checking = new AbortController()
+  $("check").disabled = true
+  $("checking").textContent = "Checking locally…"
+  const timer = setTimeout(()=>controller.abort(),30000)
+  try {
+    const response = await fetch("/check",{method:"POST",signal:controller.signal,
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(item)})
+    const data = await response.json()
+    if (latest !== item) return
+    if (response.status === 429) {
+      $("checking").textContent = "Busy translating. Check again shortly."
+      return
+    }
+    if (!response.ok || data.id !== item.id) throw new Error()
+    $("checking").textContent = ""
+    showCheck(item,data)
+  } catch {
+    if (latest === item) $("checking").textContent = "Couldn’t check locally. Please try again."
+  } finally {
+    clearTimeout(timer)
+    if (checking === controller) {
+      checking = null
+      $("check").disabled = false
+    }
+  }
+}
+$("copy").onclick = async () => {
+  const item = latest
+  if (!item || $("meaning").hidden) return
+  try {
+    await navigator.clipboard.writeText($("comparison").textContent)
+    if (latest === item) $("copyLabel").textContent = "Copied · " + $("comparisonLabel").textContent
+  } catch {
+    if (latest === item) {
+      $("copyLabel").textContent = "Select the text above to copy it manually."
+      $("details").open = true
+    }
+  }
+}
 function reset() {
-  $("heard").textContent = $("translated").textContent = error.textContent = ""
+  clearResult()
+  error.textContent = ""
   statusLine.textContent = "Ready"
   controls()
 }
-src.onchange = () => { options(dst,routes[src.value],dst.value); reset() }
-dst.onchange = reset
+src.onchange = () => { options(dst,routes[src.value],preferredTarget); reset() }
+dst.onchange = () => { preferredTarget = dst.value; reset() }
 voice.onchange = () => { preferVoice = voice.checked }
 $("swap").onclick = () => {
   const old = src.value
   src.value = dst.value
-  options(dst,routes[src.value],old)
+  preferredTarget = old
+  options(dst,routes[src.value],preferredTarget)
   reset()
 }
 fetch("/languages").then(r=>r.json()).then(data=>{
   routes = data.routes
   voices = data.voices
   options(src,Object.keys(routes),"en")
-  options(dst,routes[src.value],"ur")
+  for (const option of src.options)
+    if (routes[option.value].length === 1) option.text += " · transcription only"
+  options(dst,routes[src.value],preferredTarget)
   reset()
   start.disabled = false
 }).catch(()=>{ statusLine.textContent = "Local models unavailable. Restart V2V." })
@@ -61,7 +144,7 @@ function stop(s, message="Microphone off") {
   statusLine.textContent = message
   controls()
 }
-window.addEventListener("pagehide",()=>{ if (current) stop(current) })
+window.addEventListener("pagehide",()=>{ if (current) stop(current); clearResult() })
 
 async function pcm16(frames,rate) {
   const length = frames.reduce((n,f)=>n+f.length,0)
@@ -76,10 +159,17 @@ async function pcm16(frames,rate) {
   const out = await renderer.startRendering()
   return Int16Array.from(out.getChannelData(0),x=>Math.max(-32768,Math.min(32767,Math.round(x*32768))))
 }
+function voiceBuffer(context, data) {
+  const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(data.pcm) :
+    Uint8Array.from(atob(data.pcm), c=>c.charCodeAt(0))
+  const input = new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  const b = context.createBuffer(1,bytes.length/2,data.rate)
+  const channel = b.getChannelData(0)
+  for (let i=0; i<channel.length; i++) channel[i] = input.getInt16(i*2,true)/32768
+  return b
+}
 async function play(s,data) {
-  const bytes = Uint8Array.from(atob(data.pcm), c=>c.charCodeAt(0))
-  const b = s.context.createBuffer(1,bytes.length/2,data.rate)
-  b.copyToChannel(Float32Array.from(new Int16Array(bytes.buffer),x=>x/32768),0)
+  const b = voiceBuffer(s.context,data)
   const output = s.context.createBufferSource()
   output.buffer = b
   output.connect(s.context.destination)
@@ -108,6 +198,11 @@ async function submit(s,frames) {
     const data = await res.json()
     clearTimeout(timeout)
     if (current !== s) return
+    clearResult()
+    if (res.ok && data.target && data.src === src.value && data.dst === dst.value) {
+      latest = Object.freeze(data)
+      $("check").hidden = false
+    }
     $("heard").lang = src.value
     $("heard").textContent = data.source || ""
     $("translated").lang = dst.value

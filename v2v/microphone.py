@@ -1,6 +1,7 @@
 """One browser, local microphone phrases. No dataset, room, file or external service."""
 import base64
 import json
+from uuid import uuid4
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import BoundedSemaphore, Event
@@ -9,6 +10,7 @@ import numpy as np
 
 from .conversation import generation_loop
 from .profiles import translate
+from .meaning import Deferred, check
 
 RATE = 16000
 LIMIT = RATE * 15 * 2
@@ -16,17 +18,17 @@ LIMIT = RATE * 15 * 2
 
 def languages(stack):
     reg = stack.reg
-    srcs = reg.codes["asr"].keys() & reg.codes["mt"].keys()
+    srcs = reg.codes["asr"] if reg.installed["asr"] else {}
     return {
-        "routes": {src: sorted(dst for dst in reg.codes["mt"] if reg.leg(src, dst))
-                   for src in sorted(srcs) if reg.installed["asr"]},
+        "routes": {src: sorted({src} | {dst for dst in reg.codes["mt"] if reg.leg(src, dst)})
+                   for src in sorted(srcs)},
         "voices": sorted(stack.voice.profiles),
     }
 
 
 def interpret(stack, raw, src, dst, speak):
     reg = stack.reg
-    if src not in reg.codes["asr"] or not reg.leg(src, dst):
+    if not reg.installed["asr"] or src not in reg.codes["asr"] or (src != dst and not reg.leg(src, dst)):
         raise ValueError("Unsupported languages")
     if not RATE // 5 * 2 <= len(raw) <= LIMIT or len(raw) % 2:
         raise ValueError("Invalid microphone segment")
@@ -39,11 +41,10 @@ def interpret(stack, raw, src, dst, speak):
     text = text.strip()
     if not text or generation_loop(text):
         return {"error": "I couldn't hear that clearly. Please repeat the phrase."}
-    result = translate(stack.mt, text, src, dst, retry=True)
-    target = result["text"]
+    target = text if src == dst else translate(stack.mt, text, src, dst, retry=True)["text"]
     if not target or generation_loop(target):
         return {"source": text, "error": "Translation failed. Try a shorter phrase."}
-    response = dict(source=text, target=target)
+    response = dict(id=uuid4().hex, src=src, dst=dst, source=text, target=target, speak=speak)
     if speak and dst in stack.voice.profiles:
         try:
             pcm = bytearray()
@@ -67,7 +68,9 @@ def build(stack, port=0):
         ("/frames.js", "frames.js", "text/javascript"),
         ("/mic.css", "mic.css", "text/css")]}
     assets["/languages"] = json.dumps(languages(stack)).encode(), "application/json"
-    slot = BoundedSemaphore(1)
+    live = BoundedSemaphore(1)
+    checks = BoundedSemaphore(1)
+    translating = Event()
 
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
@@ -84,11 +87,19 @@ def build(stack, port=0):
             self.send_header("Content-Type", mime)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("X-DNS-Prefetch-Control", "off")
             self.send_header("Permissions-Policy", "microphone=(self), camera=()")
             self.send_header("Content-Security-Policy",
                              "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
             self.end_headers()
             self.wfile.write(body)
+
+        def handle(self):
+            try:
+                super().handle()
+            except (ConnectionError, TimeoutError):
+                pass  # Stop or navigation can close a pending request.
 
         def do_GET(self):
             if self.headers.get("Host") != host or self.path not in assets:
@@ -96,26 +107,40 @@ def build(stack, port=0):
             self.reply(200, *assets[self.path])
 
         def do_POST(self):
+            checking = self.path == "/check"
+            mime = "application/json" if checking else "application/octet-stream"
             if (self.headers.get("Host") != host or self.headers.get("Origin") != "http://" + host
-                    or self.path != "/phrase" or self.headers.get("Content-Type") != "application/octet-stream"
-                    or self.headers.get("X-Speak") not in ("0", "1")):
+                    or self.path not in ("/phrase", "/check") or self.headers.get("Content-Type") != mime
+                    or "Transfer-Encoding" in self.headers
+                    or (not checking and self.headers.get("X-Speak") not in ("0", "1"))):
                 return self.reply(403, {})
+            slot = checks if checking else live
             if not slot.acquire(blocking=False):
-                return self.reply(429, {"error": "Translator is busy. Please repeat in a moment."})
+                return self.reply(429, {"error": "Translator is busy. Try again in a moment."})
+            if not checking:
+                translating.set()
             try:
                 size = int(self.headers.get("Content-Length", "0"))
-                if not 0 < size <= LIMIT:
+                # Up to 45 seconds of base64 PCM16 plus phrase metadata.
+                if not 0 < size <= (3_000_000 if checking else LIMIT):
                     raise ValueError
                 data = self.rfile.read(size)
                 if len(data) != size:
                     raise ValueError
-                answer = interpret(stack, data, self.headers.get("X-Source"),
-                                   self.headers.get("X-Target"), self.headers["X-Speak"] == "1")
-            except (ValueError, TimeoutError):
+                if checking:
+                    answer = check(stack, json.loads(data), translating.is_set)
+                else:
+                    answer = interpret(stack, data, self.headers.get("X-Source"),
+                                       self.headers.get("X-Target"), self.headers["X-Speak"] == "1")
+            except Deferred:
+                return self.reply(429, {"error": "Translation in progress. Check again shortly."})
+            except (ValueError, TimeoutError, RecursionError):
                 return self.reply(400, {"error": "Invalid audio or language. Please try again."})
             except Exception:
                 return self.reply(500, {"error": "Local translation failed. Please try again."})
             finally:
+                if not checking:
+                    translating.clear()
                 slot.release()
             self.reply(200, answer)
 

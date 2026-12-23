@@ -72,3 +72,7 @@ The product now binds verified Tiny or Small recognition to individual replay pa
 ## 2026-12-23 UTC · Phase 18 microphone fix
 
 The default product is a single-user local microphone translator. It accepts short spoken turns and can speak the result back on this Mac. No remote participant delivery, recording or publication.
+
+## 2026-12-23 UTC · Phase 18 local meaning checks
+
+The default microphone page keeps one current result per tab for an optional local voice or text check. Same-language recognition is available even without a translation pair. The 15 additional input choices are experimental transcription only. See [measurements and review commands](reports/phase-18/check-meaning.md). Separate silent replay and remote delivery gates are unchanged.

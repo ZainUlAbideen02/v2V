@@ -1,8 +1,12 @@
 # V2V · Local voice translator
 
-Run `.venv/bin/python -m v2v.product` from the project root and open the printed address in Chrome. Choose the spoken and target languages, check whether you want speech aloud, press **Start microphone** and allow access. Pause briefly between phrases. You can keep talking while it translates. Wait during spoken readback or disable it to keep listening. Stop cancels outstanding work and releases the microphone. Ctrl-C shuts down the server.
+Run `.venv/bin/python -m v2v.product` from the project root and open the printed address in Chrome. Choose the spoken and target languages, check whether you want speech aloud, press **Start microphone** and allow access. Pause briefly between phrases. You can keep talking while it translates. Wait during spoken readback or disable it to keep listening. Stop cancels queued speech and releases the microphone. Ctrl-C shuts down the server.
 
 The microphone page uses Small by default. English and Urdu are initially selected and both can be changed. Audio stays on this Mac. The app holds phrases in memory only. This is an experimental single-user translator. It queues up to two more phrases during translation and pauses input for readback and a 250 ms echo guard. Translations can be wrong.
+
+Press **Check meaning** below a translation to see an estimate in the original language. Compare it with **What I heard**. A wrong first transcript can survive a round trip. The check uses the generated audio where possible and labels text-only results. Stop leaves the latest result in this tab. Change languages, restart, leave the page or choose **Clear result** under **What was checked** to discard it.
+
+**Copy for comparison** puts the indicated text on your clipboard. Google Translate opens only if you choose its link. Pasting there shares that text with Google. [Tested routes and limits](reports/phase-18/check-meaning.md).
 
 For the old silent prerecorded research page, use `.venv/bin/python -m v2v.product --replay`. The historical notes below refer to that version. See [microphone verification](reports/phase-18/microphone.md).
 
