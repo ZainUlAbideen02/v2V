@@ -29,3 +29,7 @@ Small improves development recognition at higher cost. Keep Tiny and greedy defa
 ### Phase 14 · 2026-12-23 UTC · Causal shadow comparison
 
 The experimental policy defers all natural histories. Keep it isolated. See [evidence](reports/phase-14/README.md). Live delivery and publication remain closed.
+
+### Phase 15 · 2026-12-23 UTC · Isolated two-way generated media
+
+Use exact synthetic packets on loopback. Physical devices remain unavailable. See [evidence](reports/phase-15/README.md). Live delivery and publication remain closed.
