@@ -5,7 +5,7 @@ import time
 
 def exercise(test):
     module="v2v.media" if test=="media" else "v2v.product"
-    app=subprocess.Popen([sys.executable,"-u","-m",module],stdout=subprocess.PIPE,text=True)
+    app=subprocess.Popen([sys.executable,"-u","-m",module,*(["--replay"] if module=="v2v.product" else [])],stdout=subprocess.PIPE,text=True)
     try:
         selector=selectors.DefaultSelector()
         selector.register(app.stdout,selectors.EVENT_READ)

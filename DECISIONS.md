@@ -63,3 +63,7 @@ Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 te
 - Separate a stable clause request from the whole provisional caption. Preserve critical-cue, unknown-language and revision deferrals at finality. Retain the noneligible full final probe for diagnostic compatibility when no prior span exists. Withhold long decoder loops, and never send any model PCM to a participant.
 - Measure against source frame deadlines. Raising the capture bound from three to eight seconds preserved inputs under concurrent Small decoding but increased visible delay. Keep busy and failed inputs in the denominator. A lower median among survivors cannot clear reliability.
 - Keep the HTTP generated-media test and local AudioData decoding separate from in-process inference. No external discovery, active device grants or human certification. [Phase 18](reports/phase-18/README.md).
+
+## 2026-12-23 UTC · Phase 18 microphone fix
+
+User requested local microphone translation and spoken output. Keep personal phrase translation separate from the prerecorded room harness. Use Small and automatic pause detection. Require an explicit browser action for capture. Keep unattended tests on generated speech and muted output.

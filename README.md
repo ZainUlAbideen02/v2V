@@ -1,4 +1,10 @@
-# V2V · Local speech translation
+# V2V · Local voice translator
+
+Run `.venv/bin/python -m v2v.product` from the project root and open the printed address in Chrome. Choose the spoken and target languages, check whether you want speech aloud, press **Start microphone** and allow access. Speak one short phrase, pause and wait for **Listening** before the next phrase. Stop cancels outstanding work and releases the microphone. Ctrl-C shuts down the server.
+
+The microphone page uses Small by default. English and Urdu are initially selected and both can be changed. Audio stays on this Mac. The app holds phrases in memory only. This is an experimental single-user translator. It skips input while processing or speaking. Translations can be wrong.
+
+For the old silent prerecorded research page, use `.venv/bin/python -m v2v.product --replay`. The historical notes below refer to that version. See [microphone verification](reports/phase-18/microphone.md).
 
 ## 2026-12-23 UTC · Phase 18 silent rehearsal
 

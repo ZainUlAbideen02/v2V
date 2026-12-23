@@ -1,4 +1,4 @@
-"""Silent product entry point with bounded, participant-local model choices."""
+"""Local microphone translation by default. Explicit --replay for the old research harness."""
 import argparse
 import json
 from pathlib import Path
@@ -45,20 +45,29 @@ def build(stack,observe=None,*,fixtures=None):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("--profile",choices=["tiny","small"],default="tiny")
+    parser.add_argument("--profile",choices=["tiny","small"])
+    parser.add_argument("--replay", action="store_true", help="Run the prerecorded research client")
+    parser.add_argument("--port", type=int, default=0)
+    args=parser.parse_args()
+    if not 0 <= args.port <= 65535 or (args.replay and args.port):
+        parser.error("Use a valid local port in microphone mode only.")
     try:
-        stack=Profiles(parser.parse_args().profile)
+        stack=Profiles(args.profile or ("tiny" if args.replay else "small"))
     except (ValueError,RuntimeError,OSError):
         raise SystemExit("Selected model unavailable. Verify local assets or explicitly choose --profile tiny.")
     try:
-        http=build(stack)
+        if args.replay:
+            http=build(stack)
+        else:
+            from .microphone import build as mic_server
+            http=mic_server(stack,args.port)
         try:
             print(f"http://127.0.0.1:{http.server_port}  •  Ctrl-C to stop",flush=True)
             http.serve_forever()
         except KeyboardInterrupt:pass
         finally:
             http.server_close()
-            http.rooms.close()
+            if args.replay: http.rooms.close()
     finally:stack.close()
 
 if __name__=="__main__":main()

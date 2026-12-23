@@ -96,3 +96,7 @@ Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 te
 Started at reviewed 42584a6. Passed the pre-edit 181 ordinary and seven real checks. Reproduced the four punctuation failures and the historical 120/120 deferrals. Added a separate multilingual controller, immutable private receiver, model choices, bounded quiet input and cap retry, causal room rehearsal, assessment materials and clocked stress. Preserved earlier reports, failed attempts and reviewer notes.
 
 Final implementation 839f03152a4618804fbd0e5e3bf7c00aecf1904c passed `.venv/bin/python -m v2v.verify_conversation` with 244 ordinary and seven real tests, historical checks, 17 journal checks, three browser suites and six fresh directed views. An older browser harness initially found a hidden disclosure and then detached button binding errors. Both were corrected before the successful rerun. No physical devices or installations. The reciprocal generated timing result conflicted later. No verified early development output. One and five minutes completed, but the stressed workload remained unstable after retry. Longer trials await a stable workload. See [Phase 18 evidence](reports/phase-18/README.md). Maintain closed live and publication gates.
+
+## 2026-12-23 UTC · Phase 18 microphone fix
+
+Fixed the repeated demo response by making the default product use browser microphone input. Added local phrase translation and optional speech. The old room tests explicitly request --replay. See [tests and limits](reports/phase-18/microphone.md).

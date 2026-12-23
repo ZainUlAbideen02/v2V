@@ -6,19 +6,31 @@ from .trials import ROOT
 
 BASE="42584a6f2cb031b34ce854baf9b04881e029cb61"
 
-def historical():
+def historical(revision=BASE, command=("v2v.studies","17")):
     # Product and web files carry Phase 17 hashes. Never rewrite or relax them.
     ROOT.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         root=Path(tmp)
-        for name in subprocess.check_output(["git","ls-tree","-r","--name-only",BASE,
+        for name in subprocess.check_output(["git","ls-tree","-r","--name-only",revision,
                                               "v2v","integrations"],text=True).splitlines():
             dest=root/name
             dest.parent.mkdir(parents=True,exist_ok=True)
-            dest.write_bytes(subprocess.check_output(["git","show",BASE+":"+name]))
+            dest.write_bytes(subprocess.check_output(["git","show",revision+":"+name]))
+        if revision != BASE:
+            from .live import DATA, dev
+            (root/DATA/"audio").mkdir(parents=True)
+            shutil.copyfile(DATA/"manifest.jsonl",root/DATA/"manifest.jsonl")
+            for item in dev("asr"):
+                path=DATA/item["audio"]["path"]
+                shutil.copyfile(path,root/path)
         for folder in ("reports","private"):
             (root/folder).symlink_to(Path(folder).resolve(),target_is_directory=True)
-        subprocess.run([sys.executable,"-B","-m","v2v.studies","17"],cwd=root,check=True,timeout=90)
+        subprocess.run([sys.executable,"-B","-m",*command],cwd=root,check=True,timeout=90)
+
+
+def recorded_report():
+    # Execute the unchanged report verifier against its measured sources and journals.
+    historical("ffd9444223f339a1051fc8382539889b0409f294", ("v2v.conversation_report",))
 
 
 def browser(test):
@@ -33,7 +45,7 @@ def browser(test):
         subprocess.run([sys.executable,"integrations/local_browser.py",test],env=env,check=True,timeout=260)
         return
     import signal,socket,time,selectors
-    app=subprocess.Popen([sys.executable,"-u","-m","v2v.product"],stdout=subprocess.PIPE,text=True)
+    app=subprocess.Popen([sys.executable,"-u","-m","v2v.product","--replay"],stdout=subprocess.PIPE,text=True)
     try:
         with selectors.DefaultSelector() as selector:
             selector.register(app.stdout,selectors.EVENT_READ)
@@ -64,8 +76,7 @@ def verify():
                 "v2v.check_matched"):
         subprocess.run([sys.executable,"-m",*cmd.split()],check=True,timeout=240)
     historical()
-    from .conversation_report import verify_report
-    verify_report()
+    recorded_report()
     for test in ("media","release","conversation"):browser(test)
     subprocess.run([sys.executable,"-m","v2v.rehearse","--scope","short"],check=True,timeout=200)
     print("Engineering checks passed. Human, delivery and performance gates are separate.")
@@ -76,7 +87,6 @@ if __name__=="__main__":
     mode=p.parse_args().only
     if mode=="historical":historical()
     elif mode=="report":
-        from .conversation_report import verify_report
-        verify_report()
+        recorded_report()
     elif mode:browser(mode)
     else:verify()
