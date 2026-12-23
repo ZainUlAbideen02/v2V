@@ -70,3 +70,7 @@ Validate shared fan-out with four clients and simulated listeners. See [commands
 ## 2026-12-23 UTC · Phase 12
 
 Completed 417 paced repetitions in 1803.96 monotonic seconds with wall clock gaps. Confirmed substantial upstream delay. A second scheduler bounded start delay on 16 trials and deferred five virtual submissions. Preserved the 21 cap failures. Added 48 kHz propagation, mixed-subscription handling, disabled consent boundary and continuous private rendering. The [validation report](reports/phase-12/README.md) records the experiments, failures and limits. Final regression suite passed 162 ordinary tests and seven real integrations. Browser timeout recurred before increasing the test budget and requiring explicit playable text. Final browser run passed, with port shutdown verified. No live or human approval.
+
+### Phase 13 · 2026-12-23 UTC · Paired model evaluation
+
+Small improves development recognition at higher cost. Keep Tiny and greedy defaults. See [evidence](reports/phase-13/README.md). Live delivery and publication remain closed.

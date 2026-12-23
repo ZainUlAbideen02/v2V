@@ -44,3 +44,7 @@ The independent baseline review cleared offline integration through Phase 12. A 
 ## 2026-12-23 UTC · Local prototype
 
 The loopback app uses independent source preferences and per-listener subscriptions with ephemeral captions. Replays use verified development audio only. The 30-minute active test exposed substantial cumulative lag in sequential scheduling. Distinguish capture backlog, source schedule slip, private buffer availability and simulated consumption. Human semantic assessment, true simultaneous safety, actual audio I/O and distribution review remain open.
+
+### Phase 13 · 2026-12-23 UTC · Paired model evaluation
+
+Small improves development recognition at higher cost. Keep Tiny and greedy defaults. See [evidence](reports/phase-13/README.md). Live delivery and publication remain closed.

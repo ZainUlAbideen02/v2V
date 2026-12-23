@@ -21,3 +21,7 @@ Phase 0 is conceptual. Phase 1 was independently accepted at 407dce5. Phase 2 te
 ## 2026-12-23 UTC · Evidence boundaries
 
 The table retains the intended acceptance targets. [Overnight results](reports/OVERNIGHT.md) distinguish measured, failed and deferred checks. Phases 6–12 are silent experiments. No live delivery, public release or identity processing has clearance. Final-only rendering does not meet the simultaneous objective.
+
+### Phase 13 · 2026-12-23 UTC · Paired model evaluation
+
+Small improves development recognition at higher cost. Keep Tiny and greedy defaults. See [evidence](reports/phase-13/README.md). Live delivery and publication remain closed.

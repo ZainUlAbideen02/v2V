@@ -68,3 +68,7 @@ Each diagnostics or benchmark invocation creates a UTC-stamped JSON file in repo
 ## Earlier experiments retained from main
 
 The original `streaming.py` and `replay.py` demonstrate a scripted number correction with an externally supplied safety boundary. Run `.venv/bin/python -B replay.py` to see simulated positions. The original seven tests run with pytest. The standalone `benchmark.py` measures Windows memory fills and requires Windows APIs. Its old reproduction steps remain in Git history at ab77f33. Use the Mac commands above for this review.
+
+### Phase 13 · 2026-12-23 UTC · Paired model evaluation
+
+Small improves development recognition at higher cost. Keep Tiny and greedy defaults. See [evidence](reports/phase-13/README.md). Live delivery and publication remain closed.
