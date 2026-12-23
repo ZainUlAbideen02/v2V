@@ -226,3 +226,8 @@ def test_bad_route_generation_and_delivery():
     trace(row)
     for fields in (dict(generation=1),dict(dst="xy"),dict(delivery=True),dict(ms=0),dict(parent=1)):
         with pytest.raises(ValueError):trace(dict(row,events=[dict(event,**fields)]))
+
+def test_generation_loop():
+    from v2v.conversation import generation_loop
+    assert generation_loop("begin "+"repeated stretch "*15)
+    assert not generation_loop("slowly, slowly, slowly, then faster")

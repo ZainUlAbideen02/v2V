@@ -170,6 +170,7 @@ def summary(rows,legacy=False):
     counts=Counter()
     times=defaultdict(list)
     reasons=Counter()
+    failures=Counter()
     for row in rows:
         if legacy:check(row)
         else:trace(row)
@@ -182,6 +183,7 @@ def summary(rows,legacy=False):
         conflict=False
         for e in events:
             k=e["kind"]
+            if k=="failure":failures[e["error"]]+=1
             if k=="asr":
                 if e["stable"]:first.setdefault("stable",e["ms"])
                 if not e["final"] and e["text"]:first.setdefault("partial",e["ms"])
@@ -213,7 +215,7 @@ def summary(rows,legacy=False):
                     under_three=first.get("candidate_buffer",math.inf)<3000,
                     early_any=first.get("playable",math.inf)<end,
                     captions=any(e["kind"]=="mt" and e["final"] for e in events))
-    return dict(n=len(rows),**counts,reasons=reasons,times={k:stats(v) for k,v in times.items()})
+    return dict(n=len(rows),**counts,reasons=reasons,failure_causes=failures,times={k:stats(v) for k,v in times.items()})
 
 
 def duplex(meta,records):
