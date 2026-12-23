@@ -2,20 +2,18 @@
 from .cascade import signal
 from .conversation import run
 
-# No device grant issuer exists in this build. Clients can inspect these stages
-# or withdraw their ephemeral replay authorization, never issue a device grant.
-STAGES={
-    "capture":"Owner approval, two participant grants and reviewed device adapter required",
-    "local transcript":"Requires capture clearance and a separate transcription grant",
-    "translated captions":"Requires separate consent for each direction",
-    "generic listening":"Requires listening clearance and independent playback consent",
-    "live translation":"Requires timing, linguistic and device clearance for both participants",
-}
+from .supervised import STAGES,Preflight
 
 
 def install(rooms,observe=None,fixtures=None):
     """Bind to the transport's original Rooms instance to keep one membership lock."""
     base=rooms.command
+    gates=Preflight()
+    invalidate=rooms.invalidate
+    def withdraw(key):
+        gates.revoke(rooms.members[key]["id"])
+        invalidate(key)
+    rooms.invalidate=withdraw
     stack=rooms.stack
     recordings={lang:[r for r in rooms.items if r["language"]==lang] for lang in rooms.sources}
 
@@ -52,6 +50,9 @@ def install(rooms,observe=None,fixtures=None):
                 m=rooms.members[result["key"]]
                 if op in ("create","solo","join","change"):
                     m.update(options)
+                peers=[other for other in rooms.members.values()
+                       if other["room"]==m["room"] and other is not m]
+                result["preflight"]=gates.status(m,peers)
                 result.update(profile=m["profile"],retry=m["retry"],sample=m["sample"],
                               detector=m["detector"],epoch=m["epoch"],delivery=False,grants=[])
             return result
