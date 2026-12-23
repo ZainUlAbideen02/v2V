@@ -10,3 +10,10 @@ article i{color:#4f6568}
 .sr-only{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none}}
 @media(forced-colors:active){button,article{border:2px solid ButtonText}}
+fieldset{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;min-width:0;border:0;border-top:1px solid #d8dfd9;margin:18px 0 0;padding:10px 0 0}
+fieldset legend{font-size:14px;color:#326460;padding-right:12px;font-weight:650}
+fieldset select{padding:7px}
+#loaded,.receipt{font-size:14px;line-height:1.5;color:#345b57;margin:4px 0}
+article .receipt:last-of-type{font-size:14px;min-height:0;border:0;padding:0;margin:10px 0 0}
+article p:nth-of-type(2){font-size:24px;color:#114e49}
+@media(max-width:700px){fieldset label{width:100%}fieldset select{float:right}}
