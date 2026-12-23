@@ -71,3 +71,7 @@ User requested local microphone translation and spoken output. Keep personal phr
 ## 2026-12-23 UTC · Consecutive microphone phrases
 
 Keep recognition local. No downloadable local Canto-2 model was verified. Queue up to two additional phrases while the local server is processing. Defer readback when a follow-up has started. Pause capture for playback and 250 ms after it to reduce echo. Stop and warn on overflow.
+
+## 2026-12-23 UTC · Context remains experimental
+
+Keep the existing microphone decoder. The [paired study](reports/phase-18/vocabulary.md) found more word edits with broad hints. Evaluate term recovery alongside false substitutions, full-transcript errors, latency and downstream meaning before promotion.
