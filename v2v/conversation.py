@@ -12,6 +12,7 @@ from .live import units
 from .media import Track
 from .profiles import recognizer,translate
 from .voice import RATE
+from .quiet import Quiet
 
 
 class Receiver:
@@ -77,7 +78,7 @@ class Receiver:
 
 def release(x,origin,stop,state):
     """Independent absolute 20 ms deadlines. Reject overload without skipping audio."""
-    q=Queue(150)
+    q=Queue(400)
     done=Event()
     closed=Event()
     def producer():
@@ -134,7 +135,7 @@ def run(stack,x,src,targets,*,profile,retry=False,calibrated=False,stop=None,sen
     state=dict(drift=0.,high=0,released=0,rejected=0,coalesced=0,backlog=0.,pending=0)
     policies={d:Decision(src,d,stack.reg) for d in targets}
     sinks={d:Receiver((uid,speaker,generation,d),stop) for d in targets}
-    r=recognizer(stack.models[profile],uid,src,2,calibrated)
+    r=(Quiet if calibrated else recognizer)(stack.models[profile],uid,src,2)
     origin=millis() if origin is None else origin
     for d in sinks:
         sinks[d].tail=max(0,(tail or {}).get(d,0)-origin)

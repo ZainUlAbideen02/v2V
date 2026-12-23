@@ -26,6 +26,9 @@ def resources():
                "fifteen fifty first second tomorrow yesterday if unless"),
         "vi": ("Latin", "khoan chờ sai sửa thay hủy chưa đừng khoan ký kg mét một hai ba năm mười"),
         "ur": ("Arabic", "رکو غلط بلکہ لیکن بغیر شاید نہیں کلو میٹر ایک دو تین پانچ دس"),
+        "es": ("Latin", "no nunca tampoco sin nada espera perdón corrección equivocado izquierda derecha "
+               "antes después salvo metros kilos gramos dos tres cuatro cinco diez quince cincuenta"),
+        "fr": ("Latin", "ne non pas jamais rien sans pardon attends erreur plutôt gauche droite après avant kilos mètres deux trois"),
         "ja": ("Han Hiragana Katakana", "ない ません だめ 待 訂正 いや ず 年 月 日 円 キロ"),
     }
     return {tag:Hints(script,frozenset((CUES.get(tag,"")+" "+terms).split()),tag=="ja")
@@ -104,6 +107,14 @@ class Decision:
         a,b=self.hints.get(self.src),self.hints.get(self.dst)
         risks=(risk(x,a),risk(y,b)) if x and y else ()
         sx,sy=confirmed(self.x,x),confirmed(self.y,y)
+        # A later lexical revision need not invalidate an entire previously
+        # corroborated sentence on both tracks. Require paired boundaries.
+        if not (sx and sy):
+            left=regex.match(r"^.*?[.!。۔](?=\s|$|[\p{Han}\p{Hiragana}])",common(self.x,x)[len(self.anchor):])
+            right=regex.match(r"^.*?[.!。۔](?=\s|$|[\p{Han}\p{Hiragana}])",common(self.y,y)[len(self.fixed):])
+            if left and right:
+                sx=self.anchor+left.group()
+                sy=self.fixed+right.group()
         delta=""
         reason="context"
         if self.done:

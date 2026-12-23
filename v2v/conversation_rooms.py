@@ -13,11 +13,18 @@ STAGES={
 }
 
 
-def install(rooms,observe=None):
+def install(rooms,observe=None,fixtures=None):
     """Bind to the transport's original Rooms instance to keep one membership lock."""
     base=rooms.command
     stack=rooms.stack
     recordings={lang:[r for r in rooms.items if r["language"]==lang] for lang in rooms.sources}
+
+    if fixtures:
+        # Harness-owned arrays only. There is no upload path or file selector.
+        recordings={lang:[dict(id="generated-"+lang)] for lang in fixtures}
+        rooms.sources=sorted(recordings)
+        rooms.default=next((a,b) for a in rooms.sources for b in rooms.sources
+                           if a!=b and stack.reg.route(a,b)["available"])
 
     def command(op,key="",profile=None,retry=None,sample=None,detector=None,**args):
         with rooms.lock:
@@ -92,7 +99,7 @@ def install(rooms,observe=None):
                 owner=rooms.members[key]
                 opts={k:owner[k] for k in ("profile","retry","sample","detector","epoch")}
             clip=recordings[src][int(opts["sample"])]
-            x=signal(clip)
+            x=fixtures[src] if fixtures else signal(clip)
             scheduled=len(x)/16
             plays={}
             def dispatch(e):

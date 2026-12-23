@@ -22,7 +22,7 @@ def inventory(reg,sources):
         reviewed=[],delivery=False)
 
 
-def build(stack,observe=None):
+def build(stack,observe=None,*,fixtures=None):
     web=Path(__file__).with_name("web")
     assets={"/"+p:((web/p).read_bytes(),"text/"+mime) for p,mime in
         [("app.js","javascript"),("style.css","css"),("research.js","javascript"),("research.css","css")]}
@@ -31,7 +31,7 @@ def build(stack,observe=None):
     http=attach(server(stack,assets))
     info=inventory(stack.reg,http.rooms.sources)
     if isinstance(stack,Profiles):
-        counts=install(http.rooms,observe)
+        counts=install(http.rooms,observe,fixtures)
         info.update(profiles=list(stack.models),defaultProfile=stack.default,counts=counts,supervised=STAGES)
         assets["/conversation.js"]=((web/"conversation.js").read_bytes(),"text/javascript")
         extra+='<script defer src="/conversation.js"></script>'
