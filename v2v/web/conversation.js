@@ -25,9 +25,10 @@ prefs=()=>({...normalPrefs(),profile:$("profile").value,retry:$("retry").checked
 function configStatus(){
  const s=prefs()
  const selected=s.profile==="small"?"Small":"Tiny"
+ const assessed=catalog&&[s.src,s.dst].every(tag=>catalog.timingHints.includes(tag))
  const message=catalog?"Selected "+selected+" · Loaded "+catalog.profiles.join(" and ")+
     (catalog.profiles.includes("small")?"":" · Small unavailable, check local weights")+
-    " · No automatic fallback":"Checking installed profiles…"
+    " · No automatic fallback · "+(assessed?"Experimental timing cues":"Timing risk unassessed"):"Checking installed profiles…"
  if($("loaded").textContent!==message)$("loaded").textContent=message
 }
 draw=()=>{
@@ -49,9 +50,12 @@ draw=()=>{
     backlog:"Audio queue full",conflict:"Earlier candidate contradicted",context:"Waiting for more context",
     retracted:"Recognition revised",unsupported:"Route unavailable",agreement:"Matching revisions",stable_clause:"Stable source clause · translation unreviewed",
     pause:"Stable through a pause"}[f.reason]||"Waiting for evidence"
+  const failure={generation_loop:"Repeated translation withheld",cap:"Translation reached its length limit",
+     overload:"Input arrived faster than the queue could process it",render_failed:"No verified audio received",
+     no_speech:"No speech detected",inference_failed:"Local engine stopped"}[f.error]
   const receipt=f.verified?(f.candidate?"Candidate buffer":"Final diagnostic buffer")+
       " · "+f.samples+" samples checked"+(f.early?" · before scheduled end":""):"No verified buffer yet"
-  const text=f.src+" → "+f.dst+" · "+(f.profile||"Starting")+" · "+reason+" · "+receipt+
+  const text=f.src+" → "+f.dst+" · "+(f.profile||"Starting")+" · "+(failure||reason)+" · "+receipt+
       (f.retried?" · retried":"")+(f.coalesced?" · "+f.coalesced+" tentative updates skipped":"")+" · Audio withheld"
   if(note.textContent!==text)note.textContent=text
  })
@@ -67,7 +71,8 @@ act=async op=>{
  }
  await originalAct(op)
 }
-$("src").addEventListener("input",()=>{if(catalog)samples()})
+$("src").addEventListener("input",()=>{if(catalog)samples();configStatus()})
+$("dst").addEventListener("input",configStatus)
 for(const id of ["profile","sample","detector","retry"]){
  $(id).onchange=()=>{
    configStatus()
