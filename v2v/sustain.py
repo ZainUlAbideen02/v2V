@@ -27,11 +27,11 @@ def workload(stack,minutes):
         i+=1
 
 
-def trial(minutes,profile):
+def trial(minutes,profile,retry=False):
     stack=Profiles(profile)
     try:
         log=journal("sustain",FILES+["v2v/sustain.py"],minutes=minutes,profile=profile,
-                    cost=stack.cost,stride=2)
+                    cost=stack.cost,stride=2,retry=retry)
         proc=psutil.Process()
         wall=time.time()
         start=millis()
@@ -44,7 +44,7 @@ def trial(minutes,profile):
                       start=millis()-start)
             try:
                 data["row"]=run(stack,signal(clip),clip["language"],[dst],profile=profile,
-                               origin=start+due,generation=i,tail={dst:tail})
+                               origin=start+due,retry=retry,generation=i,tail={dst:tail})
             except (BufferError,RuntimeError,ValueError,TimeoutError) as exc:
                 data["failure"]=type(exc).__name__
             return dict(data,**clocks())
@@ -91,4 +91,5 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--minutes",type=int,choices=[1,5,15,30],default=1)
     p.add_argument("--profile",choices=["tiny","small"],default="tiny")
+    p.add_argument("--retry",action="store_true")
     trial(**vars(p.parse_args()))

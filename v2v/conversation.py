@@ -6,6 +6,7 @@ from threading import Event,Lock,Thread
 from uuid import uuid4
 
 import numpy as np
+import regex
 from .cascade import frames, millis
 from .intent import Decision
 from .live import units
@@ -13,6 +14,11 @@ from .media import Track
 from .profiles import recognizer,translate
 from .voice import RATE
 from .quiet import Quiet
+
+
+def generation_loop(text):
+    """Flag sustained decoder loops without deleting legitimate short repetitions."""
+    return any(len(m[0])>=max(60,len(text)/2) for m in regex.finditer(r"(.{3,80}?)\1{5,}",text))
 
 
 class Receiver:
@@ -165,6 +171,9 @@ def run(stack,x,src,targets,*,profile,retry=False,calibrated=False,stop=None,sen
                 emit("failure",end,asr["id"],dst=dst,final=final,**result)
                 continue
             mt=emit("mt",end,asr["id"],dst=dst,final=final,age=start-asr["ms"],clause=clause,**result)
+            if generation_loop(mt["text"]):
+                emit("failure",end,mt["id"],dst=dst,error="generation_loop",final=final)
+                continue
             if asr["id"]!=latest and not final:
                 emit("superseded",end,mt["id"],dst=dst)
                 continue
