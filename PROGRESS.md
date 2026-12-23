@@ -104,3 +104,7 @@ Fixed the repeated demo response by making the default product use browser micro
 ## 2026-12-23 UTC · Consecutive microphone phrases
 
 Reproduced missed follow-up speech in muted Chrome with two generated phrases one second apart and the first request delayed 1.5 seconds. The old page timed out waiting for both outputs. The updated page returned both in order. All six microphone unit checks passed.
+
+## 2026-12-23 UTC · Local vocabulary experiment
+
+Implemented a separate Whisper prompt adapter and paired [vocabulary study](reports/phase-18/vocabulary.md). Ran 260 tests, a 16-sentence synthetic study and 30 real dev controls. Unconditional hints caused an incorrect name substitution. The guarded variant matched baseline on generated audio. No microphone behavior change.
