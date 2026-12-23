@@ -100,3 +100,7 @@ Final implementation 839f03152a4618804fbd0e5e3bf7c00aecf1904c passed `.venv/bin/
 ## 2026-12-23 UTC · Phase 18 microphone fix
 
 Fixed the repeated demo response by making the default product use browser microphone input. Added local phrase translation and optional speech. The old room tests explicitly request --replay. See [tests and limits](reports/phase-18/microphone.md).
+
+## 2026-12-23 UTC · Consecutive microphone phrases
+
+Reproduced missed follow-up speech in muted Chrome with two generated phrases one second apart and the first request delayed 1.5 seconds. The old page timed out waiting for both outputs. The updated page returned both in order. All six microphone unit checks passed.

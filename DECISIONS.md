@@ -67,3 +67,7 @@ Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 te
 ## 2026-12-23 UTC · Phase 18 microphone fix
 
 User requested local microphone translation and spoken output. Keep personal phrase translation separate from the prerecorded room harness. Use Small and automatic pause detection. Require an explicit browser action for capture. Keep unattended tests on generated speech and muted output.
+
+## 2026-12-23 UTC · Consecutive microphone phrases
+
+Keep recognition local. No downloadable local Canto-2 model was verified. Queue up to two additional phrases while the local server is processing. Defer readback when a follow-up has started. Pause capture for playback and 250 ms after it to reduce echo. Stop and warn on overflow.

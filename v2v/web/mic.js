@@ -51,6 +51,9 @@ function stop(s, message="Microphone off") {
   if (current !== s) return
   current = null
   s.abort.abort()
+  s.pending.length = 0
+  s.frames.length = 0
+  s.afterPhrase?.()
   if (s.node) s.node.port.onmessage = null
   s.stream?.getTracks().forEach(t=>t.stop())
   s.context?.close().catch(()=>{})
@@ -81,9 +84,12 @@ async function play(s,data) {
   output.buffer = b
   output.connect(s.context.destination)
   await new Promise(resolve=>{
-    output.onended = resolve
     s.abort.signal.addEventListener("abort",resolve,{once:true})
     output.start()
+    output.onended = () => {
+      s.abort.signal.removeEventListener("abort",resolve)
+      resolve()
+    }
   })
 }
 async function submit(s,frames) {
@@ -91,7 +97,7 @@ async function submit(s,frames) {
   s.busy = true
   error.textContent = ""
   level.value = 0
-  statusLine.textContent = "Translating…"
+  statusLine.textContent = "Translating · Still listening"
   const timeout = setTimeout(()=>stop(s,"Translation timed out. Try again."),30000)
   try {
     const body = await pcm16(frames,s.context.sampleRate)
@@ -109,6 +115,12 @@ async function submit(s,frames) {
     if (data.error || !res.ok) error.textContent = data.error || "Translation failed."
     if (data.warning) error.textContent = data.warning
     if (voice.checked && data.pcm) {
+      // Do not interrupt a new phrase that began during inference.
+      if (s.talking || s.count) await new Promise(resolve=>{ s.afterPhrase = resolve })
+      if (current !== s) return
+      s.speaking = true
+      s.frames.length = 0
+      level.value = 0
       statusLine.textContent = "Speaking…"
       await play(s,data)
       await new Promise(resolve=>setTimeout(resolve,250))
@@ -119,12 +131,14 @@ async function submit(s,frames) {
     clearTimeout(timeout)
     if (current === s) {
       s.busy = false
-      statusLine.textContent = "Listening…"
+      s.speaking = false
+      if (s.pending.length) submit(s,s.pending.shift())
+      else statusLine.textContent = s.talking ? "Hearing you…" : "Listening…"
     }
   }
 }
 function capture(s,frame) {
-  if (current !== s || s.busy) return
+  if (current !== s || s.speaking) return
   const rms = Math.sqrt(frame.reduce((v,x)=>v+x*x,0)/frame.length)
   level.value = Math.min(1,rms*16)
   const active = rms > Math.max(.003,s.floor*2.7)
@@ -133,6 +147,10 @@ function capture(s,frame) {
     if (s.frames.length > 15) s.frames.shift()
     if (!active) s.floor = .95*s.floor+.05*Math.min(rms,.01)
     s.count = active ? s.count+1 : 0
+    if (!active && s.afterPhrase) {
+      s.afterPhrase()
+      s.afterPhrase = null
+    }
     if (s.count < 3) return
     s.talking = true
     s.quiet = 0
@@ -150,11 +168,20 @@ function finishPhrase(s) {
   s.talking = false
   s.count = 0
   s.frames = []
-  if (enough) submit(s,frames)
-  else statusLine.textContent = "Listening…"
+  if (enough && s.busy) {
+    if (s.pending.length >= 2) {
+      stop(s,"Microphone off")
+      error.textContent = "Too much speech queued. Please restart and repeat the last phrases."
+      return
+    }
+    s.pending.push(frames)
+  } else if (enough) submit(s,frames)
+  s.afterPhrase?.()
+  s.afterPhrase = null
+  statusLine.textContent = s.busy ? "Translating · Still listening" : "Listening…"
 }
 async function listen() {
-  const s = {abort:new AbortController(),frames:[],count:0,floor:.0006}
+  const s = {abort:new AbortController(),frames:[],pending:[],count:0,floor:.0006}
   current = s
   reset()
   statusLine.textContent = "Allow microphone access…"
