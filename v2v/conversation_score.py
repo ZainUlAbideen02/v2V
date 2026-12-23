@@ -182,6 +182,9 @@ def summary(rows,legacy=False):
         early=False
         conflict=False
         for e in events:
+            if len(e.get("attempts",[]))==2:
+                times["retry_cost"].append(e["attempts"][1])
+                counts["retries"]+=1
             k=e["kind"]
             if k=="failure":failures[e["error"]]+=1
             if k=="asr":
@@ -303,6 +306,10 @@ def sustained(meta,records):
             stages.append(row)
     gap=max(gaps+[abs(end["wall"]-end["elapsed"])])
     require(end["interrupted"] or (gap<=2000 and due>=expected and end["elapsed"]>=expected))
+    routes=defaultdict(list)
+    for row in stages:routes[row["src"]+"-"+row["targets"][0]].append(row)
+    by_route=Counter(r["src"]+"-"+r["dst"] for r in rows)
     return dict(minutes=expected/60000,n=len(rows),processed=summary(stages),rejected=failed,
+                attempts=by_route,routes={k:summary(v) for k,v in routes.items()},
                 complete=not end["interrupted"],elapsed=end["elapsed"],wall=end["wall"],max_gap=gap,
                 slip=stats(slips),peak_rss=max(r["rss"] for r in records),cpu=end["cpu"])
