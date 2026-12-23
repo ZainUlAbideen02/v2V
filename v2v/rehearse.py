@@ -43,7 +43,9 @@ def pair(http,a,b,index,profile,legacy,observations,log):
             log(index=index,src=src,dst=dst,receipt=receipt,state=views[i]["state"],row=row,
                 gap=abs(1000*(time.time()-wall)-(millis()-start)))
             print(src,dst,index,views[i]["state"],f.get("playable"),f.get("early"),flush=True)
-            require(row and views[i]["state"]=="complete")
+            if not row or "failure" in row or views[i]["state"]!="complete":
+                require(views[i]["state"]=="error")
+                continue
             if not legacy:
                 require(row["speaker"]==users[i]["id"] and f["profile"]==profile and
                         row["generation"]==f["generation"] and not f["delivery"])
@@ -63,7 +65,12 @@ def rehearse(profile,legacy=False,scope="all"):
             original=stack.run
             def measured(*args,**kw):
                 origin=millis()
-                row=original(*args,**kw)
+                try:
+                    row=original(*args,**kw)
+                except (ValueError,BufferError,TimeoutError,RuntimeError) as exc:
+                    obs[args[1]]=dict(failure=type(exc).__name__,origin=origin,frames=len(args[0]),
+                        message="discontinuous" if "missing frame" in str(exc) else "backend")
+                    raise
                 obs[row["src"]]=dict(row,origin=origin)
                 return row
             stack.run=measured
@@ -76,6 +83,7 @@ def rehearse(profile,legacy=False,scope="all"):
             available=set(routes(stack.reg))
             log=journal("legacy" if legacy else "duo",FILES,profile=profile,scope=scope,
                         stride=2,cost=getattr(stack,"cost",dict(load=stack.load,warm=stack.warm)))
+            failures=0
             for a,b in combinations(sorted(groups),2):
                 if (a,b) not in available or (b,a) not in available:continue
                 n=min(len(groups[a]),len(groups[b]))
@@ -84,6 +92,9 @@ def rehearse(profile,legacy=False,scope="all"):
                     if legacy:
                         rooms.items=[items[i] for items in groups.values()]
                     pair(http,a,b,i,profile,legacy,obs,log)
+                    failures+=sum(k not in obs or "failure" in obs[k] for k in (a,b))
+            if failures and scope=="short":
+                raise RuntimeError("Incomplete two-way smoke")
         finally:
             http.shutdown()
             thread.join()
