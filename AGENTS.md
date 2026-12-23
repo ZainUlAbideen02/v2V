@@ -16,3 +16,6 @@ The Phase 3–5 component checkpoints await independent review. Coordinate check
 
 ## Superseding review · 2026-12-22 UTC
 Independent review at b9f1c5d accepted exploratory baselines. The overnight assignment clears experimental silent Phases 6–12. No live delivery, physical devices, identity transfer or publication. Preserve historical module digests and coordinate before editing.
+
+## 2026-12-23 UTC · Overnight handoff
+Read reports/OVERNIGHT.md, verify the branch and coordinate handoff before changing anything. Historical 6–11 evidence uses the corresponding committed modules via v2v.review. Run v2v.validate_final for the latest validation. Preserve private/overnight locally. Do not rerun evidence writers over reviewed results without preserving them. All live and distribution gates remain closed.

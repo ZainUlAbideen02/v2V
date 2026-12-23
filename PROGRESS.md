@@ -66,3 +66,7 @@ Launch a local silent browser client with real captions. See [commands and gaps]
 ## 2026-12-22 UTC · Phase 11
 
 Validate shared fan-out with four clients and simulated listeners. See [commands and gaps](reports/phase-11/README.md).
+
+## 2026-12-23 UTC · Phase 12
+
+Completed 417 paced repetitions in 1803.96 monotonic seconds with wall clock gaps. Confirmed substantial upstream delay. A second scheduler bounded start delay on 16 trials and deferred five virtual submissions. Preserved the 21 cap failures. Added 48 kHz propagation, mixed-subscription handling, disabled consent boundary and continuous private rendering. The [validation report](reports/phase-12/README.md) records the experiments, failures and limits. Final regression suite passed 162 ordinary tests and seven real integrations. Browser timeout recurred before increasing the test budget and requiring explicit playable text. Final browser run passed, with port shutdown verified. No live or human approval.

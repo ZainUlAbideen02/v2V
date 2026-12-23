@@ -1,14 +1,13 @@
 """Causal development replay. No delivery adapter or reference inputs."""
 import argparse, json, threading, time
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
-from .live import dev,signal,units,errors
+from .live import dev,signal
 from .measure import millis
 from .asr import Recognition,paced
 from .audio import frames
-from .mt import Translator,risky,chrf
+from .mt import Translator,risky
 from .whisper import Whisper
 from .voice import Engine,RATE
 from .acquire import atomic,encode
@@ -75,13 +74,17 @@ class Stack:
         self.asr.close()
 
     def run(self,x:np.ndarray,src:str,targets:list[str],*,clock=True,stop=None,
-            send=lambda e:None,mode="incremental",stride=4,pivot=None,rate=16000):
+            send=lambda e:None,mode="incremental",stride=4,pivot=None,rate=16000,caption_targets=()):
+        if rate not in (16000,48000) or x.ndim!=1 or len(x)>rate*120:
+            raise ValueError("expected up to 120 seconds of 16 or 48 kHz mono audio")
+        if not 0.25<=stride<=24 or mode not in ("text","safe","whole","incremental"):
+            raise ValueError("invalid stride or rendering mode")
         if not len(x) or not targets or len(set(targets))!=len(targets):
             raise ValueError("empty or duplicate")
         for dst in targets:
             route=self.reg.route(src,dst,pivot)
             if not route["asr"]["available"] or not route["mt"]["available"] or (
-                mode not in ("text","safe") and not route["tts"]["available"]):
+                mode not in ("text","safe") and dst not in caption_targets and not route["tts"]["available"]):
                 raise ValueError("unsupported")
         stop=stop or threading.Event()
         begin=millis()
@@ -140,10 +143,13 @@ class Stack:
                     continue
                 i=emit("mt",end,parent,dst=dst,text=value,final=final,start=start,
                        **release(text,value,src,dst))
-                if final and mode not in ("safe","text"):
+                if final and mode not in ("safe","text") and dst not in caption_targets:
                     j=emit("shadow",end,i,dst=dst,delivery=False)
-                    render(dst,value,end,j)
-        r=Causal(self.asr,"replay",src,stride)
+                    try:
+                        render(dst,value,end,j)
+                    except (RuntimeError,TimeoutError,ValueError,BufferError):
+                        emit("failure",end,j,dst=dst,error="render_failed",final=True)
+        r=Causal(self.asr,"replay",src,stride,rate=rate)
         jobs=[]
         segments=[]
         missed=0
@@ -190,7 +196,7 @@ class Stack:
             finally:
                 stream.close()
                 r.close()
-        return dict(src=src,targets=targets,events=events,frames=len(x),rate=rate,mode=mode,
+        return dict(src=src,targets=targets,events=events,frames=len(x),rate=rate,mode=mode,filter_delay=96 if rate==48000 else 0,
                     clock=clock,onset=onset,elapsed=now(),queue=state,coalesced=missed,
                     calls=r.count if mode!="whole" else 1,asr_ms=r.cost if mode!="whole" else
                     events[1]["ms"]-events[0]["ms"])
@@ -235,5 +241,7 @@ if __name__=="__main__":
             print(src,dst,compact(row))
         if a.save:
             atomic(Path("private/overnight")/(a.mode+"-"+str(time.time_ns())+".json"),encode(rows))
+    except (StopIteration,ValueError,RuntimeError,TimeoutError,BufferError):
+        raise SystemExit("Replay unavailable. Check the development key, exact route, assets and time budget.")
     finally:
         stack.close()

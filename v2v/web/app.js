@@ -52,10 +52,11 @@ function draw(){
     box.append(node("small",(room?id+" · ":"")+(f.conflict?"REVISED":f.stage||"WAITING").toUpperCase()),original,
       node("small",f.final?"MODEL FINAL · UNREVIEWED":"TENTATIVE TRANSLATION"),
       node("p",f.target||(f.error?"Translation deferred · "+f.error:"Waiting for translation…"),f.dst))
+    if(f.error)box.append(node("strong","Deferred · "+f.error))
     if(f.playable)box.append(node("strong","Playable at "+(f.playable/1000).toFixed(2)+" s · "+(f.early?"before":"after")+" input ended"))
     return box
   }))
-  $("info").textContent=entries.map(([id,f])=>id+" "+(f.ms||0)+" ms · "+(f.samples||0)+" frames · estimated drain "+(f.drain||0)+" ms").join(" / ")
+  $("info").textContent=entries.map(([id,f])=>id+" "+(f.ms||0)+" ms · "+(f.samples||0)+" frames · estimated drain "+(f.drain||0)+" ms · capture backlog "+(f.backlog??"pending")+" ms").join(" / ")
 }
 async function act(op){
   if(busy){
@@ -74,7 +75,7 @@ async function act(op){
         if(!session)session=await api("solo",prefs())
         else {
           const me=session.peers.find(p=>p.id===session.id)
-          if(me.src!==prefs().src||me.dst!==prefs().dst||session.solo)
+          if(me.src!==prefs().src||me.dst!==prefs().dst||me.text!==prefs().text||session.solo)
             session=await api("change",{key:session.key,...prefs()})
         }
       }
