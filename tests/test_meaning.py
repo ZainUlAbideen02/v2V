@@ -200,3 +200,46 @@ def test_target_alias_reaches_recognizer_without_text(stack, phrase, monkeypatch
     stack.models["small"] = decode
     monkeypatch.setattr(meaning, "translate", lambda mt, text, src, dst, retry: {"text":src})
     assert meaning.check(stack, dict(phrase,dst="jv"))["back"] == "jv"
+
+
+@pytest.mark.parametrize("lang,left,right,cue", [
+    ("en","Bring 0.5 kg.","Bring 0.05 kg.","numbers"),
+    ("de","0,05 kg","0,5 kg","numbers"),
+    ("ur","۰٫۵ کلو","۰٫۰۵ کلو","numbers"),
+    ("en","It costs $15.","It costs 15.","currency"),
+    ("en","Fifteen dollars","Fifteen euros","currency"),
+    ("en","5 pm","5 am","times"),
+    ("en","Jane will arrive tomorrow.","James will arrive tomorrow.","names"),
+    ("en","Do not call Jane. Call Tom.","Call Jane. Do not call Tom.","negation"),
+    ("de","Kauf keine Milch.","Kauf Milch.","negation"),
+    ("de","Ich habe keinen Tee.","Ich habe Tee.","negation"),
+    ("vi","Tôi không muốn cà phê.","Tôi muốn cà phê.","negation"),
+    ("vi","Đừng gọi tôi.","Gọi tôi.","negation"),
+])
+def test_changed_meaning(lang,left,right,cue):
+    assert cue in meaning.changes(left,right,lang)
+
+
+@pytest.mark.parametrize("lang,left,right", [
+    ("en","Meet me at 5 pm.","Meet me at 5:00 p.m."),
+    ("en","Meet me at five pm.","Meet me at 17:00."),
+    ("en","At 12:00 a.m.","At 00:00."),
+    ("en","It costs $15.00.","It costs fifteen dollars."),
+    ("es","Son 1.500,05 €","Son 1500,050 euros"),
+    ("fr","1 500,50 €","1500,5 euros"),
+    ("en","０.５ kg","0.500 kilograms"),
+    ("de","Ich habe keine Milch.","Ich habe keine Milch!"),
+    ("vi","Tôi không muốn cà phê.","Tôi không muốn cà phê!"),
+    ("en","Call Jane. Call Tom.","Call Jane, call Tom."),
+])
+def test_equivalent_cues(lang,left,right):
+    assert not meaning.changes(left,right,lang)
+
+
+def test_signs_and_ambiguous_separators():
+    assert "numbers" in meaning.changes("−0.5 kg", "0.5 kg", "en")
+    assert not meaning.changes("-0.5 kg", "−0.50 kg", "en")
+    assert "numbers" in meaning.changes("0.005", "5", "de")
+    assert meaning.quantity("1,234","und") == "1,234"
+    assert meaning.quantity("1,234","en") == "1234"
+    assert meaning.quantity("1,234","de") == "1.234"

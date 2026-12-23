@@ -66,7 +66,11 @@ async function check() {
         const stream = context.createMediaStreamDestination()
         const samples = new Int16Array(Uint8Array.from(atob(pcm),c=>c.charCodeAt(0)).buffer)
         const b = context.createBuffer(1,samples.length,rate)
-        b.copyToChannel(Float32Array.from(samples,x=>x/32768),0)
+        // The second Start runs the same stream quietly through the real
+        // worklet, resampler, loopback handler and recognizer.
+        const peak = samples.reduce((v,x)=>Math.max(v,Math.abs(x)),0)
+        const scale = window.captures===2 ? .006/peak : 1/32768
+        b.copyToChannel(Float32Array.from(samples,x=>x*scale),0)
         const source = context.createBufferSource()
         source.buffer = b
         source.connect(stream)
@@ -149,6 +153,8 @@ async function check() {
     await p.uncheck("#voice")
     await p.click("#start")
     await p.waitForSelector("#check")
+    assert(/hello/i.test(await p.textContent("#heard")))
+    assert(/\p{Script=Arabic}/u.test(await p.textContent("#translated")))
     await p.click("#start")
     await p.evaluate(()=>window.fixtureContext.close())
     await p.click("#check")
@@ -172,7 +178,7 @@ async function check() {
     assert.equal(await p.textContent("#start"),"Start microphone")
     console.log("5s buffer preparation p50/p95 ms, old then new", await bufferStudy(p))
     assert.equal(external,0)
-    console.log("Passed muted generated stream, queue, Stop, stale check, Urdu voice to English, text fallback, copy, local requests, phone/desktop, swap and denial.")
+    console.log("Passed normal and quiet muted streams, queue, Stop, stale check, Urdu voice to English, text fallback, copy, local requests, phone/desktop, swap and denial.")
   } finally {
     await browser.close()
   }

@@ -52,3 +52,19 @@ def test_exact_mappings_and_same_language(stack):
     item = interpret(stack, pcm(synth(stack, "eu", "Egun on, zer moduz zaude?")), "eu","eu",True)
     assert bool(item.get("pcm") and item["source"] == item["target"])
     assert bool(check(stack, item)["back"])
+
+
+def test_voice_and_written_diagnostic(stack):
+    # Keep the exact generated buffer. The written comparison is diagnostic
+    # only and never passed to the target recognizer or used to repair its result.
+    script = "Please bring two bottles of water."
+    item = interpret(stack, pcm(synth(stack, "en", script)), "en","fr",True)
+    saved = item["pcm"]
+    voice = check(stack,item)
+    assert bool(voice["heard"] and voice["back"])
+    written = translate(stack.mt,item["target"],"fr","en",retry=True)["text"]
+    assert bool(written and saved == item["pcm"] and check(stack,item) == voice)
+    assert bool(voice["back"] == translate(stack.mt,voice["heard"],"fr","en",retry=True)["text"])
+    print("Written and audio paths disagree:", voice["back"]!=written,
+          "quantity warning:", "numbers" in voice["flags"],
+          "negation warning:", "negation" in voice["flags"])

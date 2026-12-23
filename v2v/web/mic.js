@@ -215,6 +215,8 @@ async function submit(s,frames) {
       if (current !== s) return
       s.speaking = true
       s.frames.length = 0
+      s.recent = []
+      s.strong = 0
       level.value = 0
       statusLine.textContent = "Speaking…"
       await play(s,data)
@@ -236,33 +238,111 @@ function capture(s,frame) {
   if (current !== s || s.speaking) return
   const rms = Math.sqrt(frame.reduce((v,x)=>v+x*x,0)/frame.length)
   level.value = Math.min(1,rms*16)
-  const active = rms > Math.max(.003,s.floor*2.7)
+  const strong = rms > Math.max(.003,s.floor*2.7)
+  const active = rms > Math.max(.00028,s.floor*2.7)
+  const sustained = rms > Math.max(.00018,s.floor*1.7)
+  const voiced = sustained && hasPeriod(frame)
+  s.frames.push(frame)
   if (!s.talking) {
-    s.frames.push(frame)
-    if (s.frames.length > 15) s.frames.shift()
-    if (!active) s.floor = .95*s.floor+.05*Math.min(rms,.01)
-    s.count = active ? s.count+1 : 0
-    if (!active && s.afterPhrase) {
+    // Preserve the ordinary three-frame onset. A softer onset needs several
+    // frames of changing, periodic sound within the same 300 ms pre-roll.
+    // Keep the original pre-roll alignment during the extra evidence wait.
+    // Otherwise even one shifted frame can change a normal ASR result.
+    if (s.frames.length > 22) s.frames.shift()
+    if (!active || !voiced)
+      s.floor = .95*s.floor+.05*Math.min(rms,.01)
+    s.strong = strong ? (s.strong || 0)+1 : 0
+    s.recent ??= []
+    s.recent.push({rms,active,voiced})
+    if (s.recent.length > 10) s.recent.shift()
+    const hits = s.recent.filter(f=>f.active)
+    const levels = hits.map(f=>f.rms)
+    const periods = hits.filter(f=>f.voiced).length
+    // A steady fan can be periodic too. Learn it as background so that
+    // it cannot hold a pending readback open indefinitely.
+    if (hits.length===10 && Math.max(...levels)<1.4*Math.min(...levels)) {
+      s.floor = Math.min(rms,.01)
+      s.recent = []
+      s.strong = 0
+    }
+    s.count = active && s.recent.length ? hits.length : 0
+    if (!s.count && s.afterPhrase) {
       s.afterPhrase()
       s.afterPhrase = null
     }
-    if (s.count < 3) return
+    if (!s.count || (s.strong<3 && (hits.length<4 || periods<2)) ||
+        Math.max(...levels)<1.4*Math.min(...levels)) return
+    s.frames = s.frames.slice(-15-Math.max(0,s.strong-3))
     s.talking = true
     s.quiet = 0
+    s.periods = periods
+    s.low = Math.min(...levels)
+    s.high = Math.max(...levels)
+    s.recent = []
+    s.strong = 0
     statusLine.textContent = "Hearing you…"
   } else {
-    s.frames.push(frame)
-    if (rms > Math.max(.002,s.floor*1.7)) { s.count++; s.quiet=0 }
+    if (sustained) {
+      s.count++
+      s.low = Math.min(s.low,rms)
+      s.high = Math.max(s.high,rms)
+      if (voiced) s.periods++
+    }
+    if (rms > Math.max(.002,s.floor*1.7) || (sustained && (voiced || s.high<.006))) s.quiet=0
     else s.quiet++
   }
-  if (s.quiet >= 30 || s.frames.length >= 600) finishPhrase(s)
+  // Prefer a natural gap after 12 s. Never overlap or discard the next frame.
+  if (s.quiet >= 30 || (s.frames.length>=600 && s.quiet>=10) || s.frames.length>=749)
+    finishPhrase(s)
+}
+function hasPeriod(frame) {
+  // Normalized autocorrelation over a 20 ms frame, sampled at about 8 kHz.
+  // A click or broadband noise rarely repeats at a speech pitch lag.
+  const step = Math.max(1, Math.round(frame.length/160))
+  for (let lag=Math.round(frame.length/9); lag<=frame.length*.6; lag+=step) {
+    let xy=0, xx=0, yy=0
+    for (let i=lag;i<frame.length;i+=step) {
+      const x=frame[i], y=frame[i-lag]
+      xy+=x*y
+      xx+=x*x
+      yy+=y*y
+    }
+    if (xy>0 && xy*xy>.30*xx*yy) return true
+  }
+  return false
+}
+// A whole-phrase gain cannot recover a quiet correction beside loud speech.
+// Only lift sustained soft, voiced passages separated from loud frames.
+// Peaks bound the ramp at both ends of each frame, with at most 24 dB gain.
+function balance(frames) {
+  const peaks = frames.map(f=>f.reduce((m,x)=>Math.max(m,Math.abs(x)),0))
+  if (Math.max(...peaks)<.12) return
+  for (let i=0; i<frames.length;) {
+    if (peaks[i]>=.02) { i++; continue }
+    const start = i
+    let voiced = 0
+    while (i<frames.length && peaks[i]<.02) {
+      if (peaks[i]>.001 && hasPeriod(frames[i])) voiced++
+      i++
+    }
+    if (voiced<8) continue
+    const gain = Math.min(16,.12/Math.max(...peaks.slice(start,i)))
+    for (let j=start;j<i;j++) {
+      const frame = frames[j]
+      for (let k=0;k<frame.length;k++) {
+        const position = j+k/frame.length
+        frame[k] *= 1+(gain-1)*Math.min(1,(position-start)/3,(i-position)/3)
+      }
+    }
+  }
 }
 function finishPhrase(s) {
   const frames = s.frames
-  const enough = s.count >= 6 && frames.length >= 11
+  const enough = s.count >= 6 && frames.length >= 11 && s.periods>=2 && s.high>1.4*s.low
   s.talking = false
   s.count = 0
   s.frames = []
+  if (enough) balance(frames)
   if (enough && s.busy) {
     if (s.pending.length >= 2) {
       stop(s,"Microphone off")

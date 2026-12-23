@@ -4,6 +4,8 @@ Run `.venv/bin/python -m v2v.product` from the project root and open the printed
 
 The microphone page uses Small by default. English and Urdu are initially selected and both can be changed. Audio stays on this Mac. The app holds phrases in memory only. This is an experimental single-user translator. It queues up to two more phrases during translation and pauses input for readback and a 250 ms echo guard. Translations can be wrong.
 
+[Quiet speech capture](reports/phase-18/quiet-capture.md) adapts to background level and keeps the start of a phrase. Long turns prefer a pause after 12 seconds and split before 15 seconds. Check **What I heard** for missing words, especially in noise or after a correction.
+
 Press **Check meaning** below a translation to see an estimate in the original language. Compare it with **What I heard**. A wrong first transcript can survive a round trip. The check uses the generated audio where possible and labels text-only results. Stop leaves the latest result in this tab. Change languages, restart, leave the page or choose **Clear result** under **What was checked** to discard it.
 
 **Copy for comparison** puts the indicated text on your clipboard. Google Translate opens only if you choose its link. Pasting there shares that text with Google. [Tested routes and limits](reports/phase-18/check-meaning.md).
