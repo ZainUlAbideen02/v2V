@@ -208,3 +208,21 @@ def test_preflight_is_purpose_and_generation_scoped():
     assert g.status(a,[dict(b,epoch=1)])[0]["granted"]==0
     g.revoke("b")
     assert not g._expires
+
+def test_corrupt_journal_missing_invalid_and_unsafe(tmp_path,monkeypatch):
+    from v2v import conversation_report as report
+    monkeypatch.setattr(report,"ROOT",tmp_path)
+    with pytest.raises(FileNotFoundError):report.result("duo-10.jsonl")
+    with pytest.raises(ValueError):report.result("../duo-10.jsonl")
+    (tmp_path/"duo-10.jsonl").write_text('{"manifest":"bad"}\n')
+    with pytest.raises(ValueError):report.result("duo-10.jsonl")
+
+def test_bad_route_generation_and_delivery():
+    from v2v.conversation_score import trace
+    event=dict(kind="input_end",delivery=False,id=1,parent=0,end=320,released=320,ms=20,
+               uid="u",profile="tiny",generation=0,src="xx",speaker="s")
+    row=dict(uid="u",speaker="s",profile="tiny",src="xx",targets=["yy"],generation=0,elapsed=20,
+             queue=dict(released=320,rejected=0,high=1,pending=0),frames=320,events=[event])
+    trace(row)
+    for fields in (dict(generation=1),dict(dst="xy"),dict(delivery=True),dict(ms=0),dict(parent=1)):
+        with pytest.raises(ValueError):trace(dict(row,events=[dict(event,**fields)]))

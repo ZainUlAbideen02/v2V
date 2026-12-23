@@ -93,6 +93,12 @@ def rehearse(profile,legacy=False,scope="all"):
                         rooms.items=[items[i] for items in groups.values()]
                     pair(http,a,b,i,profile,legacy,obs,log)
                     failures+=sum(k not in obs or "failure" in obs[k] for k in (a,b))
+                    if scope=="short" and not legacy:
+                        from .conversation_score import trace
+                        for row in obs.values():
+                            trace(row)
+                            require(any(e["kind"]=="mt" and e["final"] for e in row["events"]))
+                            require(any(e["kind"]=="consumed" and e["verified"] for e in row["events"]))
             if failures and scope=="short":
                 raise RuntimeError("Incomplete two-way smoke")
         finally:
