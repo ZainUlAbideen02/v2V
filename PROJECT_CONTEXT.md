@@ -64,3 +64,7 @@ Deadline scheduling reduced start drift. Audio debt and sleep interruptions prev
 ### Phase 17 · 2026-12-23 UTC · Validate the local silent research app
 
 Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 tests and seven real integrations. Coordinate checkout handoff before edits. See [evidence](reports/phase-17/README.md). Live delivery and publication remain closed.
+
+## 2026-12-23 UTC · Conversation experiment
+
+The product now binds verified Tiny or Small recognition to individual replay participants. A growing ASR revision may confirm an intact source clause for a separate translation request. A private receiver checks packet continuity and silent consumption. Revisions after commitment are conflicts. An authored reciprocal timing demonstration produced such conflicts on every early view. Development recordings did not establish safe early usefulness. See [Phase 18](reports/phase-18/README.md).
