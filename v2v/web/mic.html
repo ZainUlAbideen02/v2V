@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V2V · Voice translator</title>
+<link rel="stylesheet" href="/mic.css">
+<script defer src="/mic.js"></script>
+</head>
+<body>
+<header><strong><span aria-hidden="true">∿</span> V2V</strong><small>Local on this Mac</small></header>
+<main>
+<h1>Voice translator</h1>
+<p>Start the microphone, speak, then pause for the translation.</p>
+<div class="panel">
+<div class="languages">
+<label>I speak<select id="src" disabled></select></label>
+<button id="swap" disabled aria-label="Swap languages" title="Swap languages">⇄</button>
+<label>Translate to<select id="dst" disabled></select></label>
+</div>
+<label class="voice"><input id="voice" type="checkbox" checked><span id="voiceText">Speak translations aloud</span></label>
+<button id="start" disabled>Start microphone</button>
+<div class="feedback"><meter id="level" min="0" max="1" value="0" aria-label="Microphone level"></meter><span id="status" role="status">Loading languages…</span></div>
+<div id="error" role="alert"></div>
+</div>
+<article>
+<h2>You said</h2><p id="heard" dir="auto"></p>
+<h2 id="translatedLabel">Translation</h2><p id="translated" aria-live="polite" dir="auto"></p>
+</article>
+<footer>Audio is processed locally and isn’t saved. Translations can be wrong.</footer>
+</main></body></html>

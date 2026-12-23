@@ -43,3 +43,7 @@ Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 te
 ## 2026-12-23 UTC · Phase 18 handoff
 
 Coordinate before editing phase-18/conversation. Keep private/conversation-review and private/phase-18 intact. Use `.venv/bin/python -m v2v.verify_conversation` from the root. It checks Phase 17 from the measured tree and reads the pinned Phase 18 journals. Do not overwrite reports or use any private trace as a training label. [Phase 18](reports/phase-18/README.md) remains a silent experiment pending independent review. No microphones, playback, publication or live delivery.
+
+## 2026-12-23 UTC · Phase 18 microphone fix
+
+The owner explicitly requested local microphone translation and readback. v2v.product now supports it after a deliberate Start action. Keep automated checks on generated media with output muted. Do not activate physical devices on the owner's behalf. Prior silent room restrictions still apply to --replay. See reports/phase-18/microphone.md.

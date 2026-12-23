@@ -1,0 +1,127 @@
+"""One browser, local microphone phrases. No dataset, room, file or external service."""
+import base64
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import BoundedSemaphore, Event
+
+import numpy as np
+
+from .conversation import generation_loop
+from .profiles import translate
+
+RATE = 16000
+LIMIT = RATE * 15 * 2
+
+
+def languages(stack):
+    reg = stack.reg
+    srcs = reg.codes["asr"].keys() & reg.codes["mt"].keys()
+    return {
+        "routes": {src: sorted(dst for dst in reg.codes["mt"] if reg.leg(src, dst))
+                   for src in sorted(srcs) if reg.installed["asr"]},
+        "voices": sorted(stack.voice.profiles),
+    }
+
+
+def interpret(stack, raw, src, dst, speak):
+    reg = stack.reg
+    if src not in reg.codes["asr"] or not reg.leg(src, dst):
+        raise ValueError("Unsupported languages")
+    if not RATE // 5 * 2 <= len(raw) <= LIMIT or len(raw) % 2:
+        raise ValueError("Invalid microphone segment")
+    x = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768
+    if np.max(np.abs(x)) < .003:
+        return {"error": "No speech detected. Move closer to the microphone."}
+    # Preserve headroom and boost low-level phrases without amplifying silence.
+    x *= min(8., .9 / float(np.max(np.abs(x))))
+    text, _ = stack.models[stack.default](x, reg.codes["asr"][src])
+    text = text.strip()
+    if not text or generation_loop(text):
+        return {"error": "I couldn't hear that clearly. Please repeat the phrase."}
+    result = translate(stack.mt, text, src, dst, retry=True)
+    target = result["text"]
+    if not target or generation_loop(target):
+        return {"source": text, "error": "Translation failed. Try a shorter phrase."}
+    response = dict(source=text, target=target)
+    if speak and dst in stack.voice.profiles:
+        try:
+            pcm = bytearray()
+            for packet, _, _ in stack.voice.chunks(dst, target, Event()):
+                pcm.extend(packet)
+                if len(pcm) > stack.voice.rate * 2 * 45:
+                    raise ValueError("Voice too long")
+            if not pcm:
+                raise ValueError("No audio")
+            response.update(pcm=base64.b64encode(pcm).decode("ascii"), rate=stack.voice.rate)
+        except (ValueError, RuntimeError, TimeoutError, BufferError):
+            response["warning"] = "Voice unavailable. Showing text only."
+    return response
+
+
+def build(stack, port=0):
+    web = Path(__file__).with_name("web")
+    assets = {url: ((web/name).read_bytes(), mime) for url, name, mime in [
+        ("/", "mic.html", "text/html; charset=utf-8"),
+        ("/mic.js", "mic.js", "text/javascript"),
+        ("/frames.js", "frames.js", "text/javascript"),
+        ("/mic.css", "mic.css", "text/css")]}
+    assets["/languages"] = json.dumps(languages(stack)).encode(), "application/json"
+    slot = BoundedSemaphore(1)
+
+    class Handler(BaseHTTPRequestHandler):
+        def setup(self):
+            super().setup()
+            self.connection.settimeout(8)
+
+        def log_message(self, *args):
+            pass
+
+        def reply(self, status, body, mime="application/json"):
+            if isinstance(body, dict):
+                body = json.dumps(body).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", mime)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Permissions-Policy", "microphone=(self), camera=()")
+            self.send_header("Content-Security-Policy",
+                             "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.headers.get("Host") != host or self.path not in assets:
+                return self.reply(404, {})
+            self.reply(200, *assets[self.path])
+
+        def do_POST(self):
+            if (self.headers.get("Host") != host or self.headers.get("Origin") != "http://" + host
+                    or self.path != "/phrase" or self.headers.get("Content-Type") != "application/octet-stream"
+                    or self.headers.get("X-Speak") not in ("0", "1")):
+                return self.reply(403, {})
+            if not slot.acquire(blocking=False):
+                return self.reply(429, {"error": "Translator is busy. Please repeat in a moment."})
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= LIMIT:
+                    raise ValueError
+                data = self.rfile.read(size)
+                if len(data) != size:
+                    raise ValueError
+                answer = interpret(stack, data, self.headers.get("X-Source"),
+                                   self.headers.get("X-Target"), self.headers["X-Speak"] == "1")
+            except (ValueError, TimeoutError):
+                return self.reply(400, {"error": "Invalid audio or language. Please try again."})
+            except Exception:
+                return self.reply(500, {"error": "Local translation failed. Please try again."})
+            finally:
+                slot.release()
+            self.reply(200, answer)
+
+    class Local(ThreadingHTTPServer):
+        daemon_threads = False
+
+    server = Local(("127.0.0.1", port), Handler)
+    host = f"127.0.0.1:{server.server_port}"
+    return server

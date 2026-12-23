@@ -45,3 +45,7 @@ Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 te
 ## 2026-12-23 UTC · Phase 18 partial
 
 The two-client silent path works. Keep simultaneous meaning and reliability open. Independently adjudicate the four early generated commitments, resolve repeated generation and admission debt, then repeat matched five-minute stress before longer trials. No new phase, devices, distribution or live translation authorized. [Evidence](reports/phase-18/README.md).
+
+## 2026-12-23 UTC · Phase 18 microphone fix
+
+Local microphone mode implemented. Generated Chrome microphone flow verified. Physical audio, linguistic review and simultaneous conversation remain unverified.
