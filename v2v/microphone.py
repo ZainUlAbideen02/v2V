@@ -1,5 +1,6 @@
 """One browser, local microphone phrases. No dataset, room, file or external service."""
 import base64
+from copy import copy
 import json
 from uuid import uuid4
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,9 +12,29 @@ import numpy as np
 from .conversation import generation_loop
 from .profiles import translate
 from .meaning import Deferred, check
+from .whisper import Whisper
 
 RATE = 16000
 LIMIT = RATE * 15 * 2
+
+
+class _IncompletePhrase(Exception):
+    pass
+
+
+class _ForwardDecoder:
+    """Request-local lookahead for the installed CTranslate2 Whisper decoder."""
+    def __init__(self, native):
+        self.native = native
+
+    def generate(self, *args, max_length, **kwargs):
+        # This backend returns at most max_length // 2 IDs and strips EOS.
+        # Allow one extra ID in this same pass to distinguish a valid phrase
+        # exactly at the old limit from a prefix which would keep going.
+        results = self.native.generate(*args, max_length=max_length+2, **kwargs)
+        if len(results[0].sequences_ids[0]) > max_length // 2:
+            raise _IncompletePhrase
+        return results
 
 
 def languages(stack):
@@ -37,9 +58,16 @@ def interpret(stack, raw, src, dst, speak):
         return {"error": "No speech detected. Move closer to the microphone."}
     # Preserve headroom and boost low-level phrases without amplifying silence.
     x *= min(8., .9 / float(np.max(np.abs(x))))
-    text, _ = stack.models[stack.default](x, reg.codes["asr"][src])
+    model = stack.models[stack.default]
+    if isinstance(model, Whisper):
+        model = copy(model)
+        model.model = _ForwardDecoder(model.model)
+    try:
+        text, _ = model(x, reg.codes["asr"][src])
+    except _IncompletePhrase:
+        text = ""
     text = text.strip()
-    if not text or generation_loop(text):
+    if not text or "\ufffd" in text or generation_loop(text):
         return {"error": "I couldn't hear that clearly. Please repeat the phrase."}
     target = text if src == dst else translate(stack.mt, text, src, dst, retry=True)["text"]
     if not target or generation_loop(target):

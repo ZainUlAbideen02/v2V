@@ -1,10 +1,12 @@
 """Real local model checks with generated input only, no devices or files."""
 import base64
+from copy import copy
 from threading import Event
+from types import SimpleNamespace
 
 import pytest
 
-from integrations.meaning_study import pcm, synth
+from integrations.meaning_study import ROUTES, pcm, synth
 from v2v.meaning import check
 from v2v.microphone import interpret, languages
 from v2v.profiles import Profiles, translate
@@ -17,6 +19,30 @@ def stack():
         yield models
     finally:
         models.close()
+
+
+def test_forward_real_token_limit(stack):
+    # Suppress EOS on generated audio only. Verify the installed decoder's
+    # actual ceiling and the single extra token used by the microphone guard.
+    model = copy(stack.models["small"])
+    native = model.model
+    lengths = []
+
+    def generate(*args, **kwargs):
+        result = native.generate(*args, **kwargs,
+                                 suppress_tokens=[-1, model.vocab.index("<|endoftext|>")])
+        lengths.append(len(result[0].sequences_ids[0]))
+        return result
+
+    model.model = SimpleNamespace(generate=generate)
+    view = copy(stack)
+    view.models = {"small": model}
+    src, _, script = ROUTES[0]
+    audio = synth(stack, src, script)
+    model(audio, src)
+    result = interpret(view, pcm(audio), src, src, False)
+    assert lengths == [160, 161]
+    assert "error" in result and "source" not in result and "target" not in result
 
 
 def test_mismatched_generated_voice(stack):

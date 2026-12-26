@@ -55,7 +55,7 @@ def baseline():
 
 
 @contextmanager
-def browser(stack):
+def browser(stack, *, scripts=None, build=build):
     env = os.environ.copy()
     modules = Path.home()/".cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules"
     if (modules/"playwright").is_dir():
@@ -74,7 +74,7 @@ def browser(stack):
                 if not line:
                     raise RuntimeError("Chrome exited before returning metrics")
                 return json.loads(line)
-            run(scripts=[baseline(),Path("v2v/web/mic.js").read_text()])
+            run(scripts=scripts or [baseline(),Path("v2v/web/mic.js").read_text()])
             yield run
             proc.stdin.close()
             assert proc.wait(timeout=15)==0

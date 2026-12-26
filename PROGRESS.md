@@ -120,3 +120,9 @@ Passed dependency checks, 278 ordinary tests, 12 real integrations, the muted Ch
 Reproduced the independent review on a194c19 before editing. Fixed soft onset and tail loss, corrected a pre-roll regression and added bounded gain for mixed-volume speech. Added matched Chrome capture tests, decimal and polarity regressions, and an isolated written versus voice diagnostic. [Results, commands and limits](reports/phase-18/quiet-capture.md).
 
 All 25 generated phrases at each level reached recognition and translation in the paired browser test. Critical warnings remain heuristic. Direct server development scores held at 27.81% WER and 36.98 chrF2. Passed 301 ordinary tests, 13 real integrations, muted Chrome, dependency checks and historical verification. Local review pending. No push or device use.
+
+## 2026-12-26 UTC · Phase 18 recognition quality
+
+Reproduced the reviewer's 188/676 word edits on clean `608bab1`. Stabilizing exact leading silence at 200 ms increased edits to 191 on development speech and from 82 to 87 on the separate 144-word generated panel. Kept the existing quiet capture and single Small greedy pass. Confirmed a Vietnamese to Urdu translation was withheld for repetition after a name substitution.
+
+Added a microphone-only check for decoder overflow and malformed UTF-8. The final reviewer probe still measured 27.81% WER. Passed dependency checks, 315 ordinary tests, 14 real integrations, muted Chrome, all historical capture groups and verification of 17 journals. [Matched results and exact commands](reports/phase-18/recognition-quality.md). Local handoff only. Independent review pending.
