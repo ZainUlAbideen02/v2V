@@ -76,3 +76,7 @@ The default product is a single-user local microphone translator. It accepts sho
 ## 2026-12-23 UTC · Phase 18 local meaning checks
 
 The default microphone page keeps one current result per tab for an optional local voice or text check. Same-language recognition is available even without a translation pair. The 15 additional input choices are experimental transcription only. See [measurements and review commands](reports/phase-18/check-meaning.md). Separate silent replay and remote delivery gates are unchanged.
+
+## 2026-12-23 UTC · Quiet speech capture
+
+The local microphone page now checks for changing energy and repeated waveform structure before submission. A bounded gain adjustment targets soft passages within loud phrases. [Browser evaluation and limits](reports/phase-18/quiet-capture.md) are separate from direct server recognition. No new model, automatic context, remote service or live delivery.

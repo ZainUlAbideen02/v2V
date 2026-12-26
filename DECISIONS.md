@@ -81,3 +81,15 @@ Keep the existing microphone decoder. The [paired study](reports/phase-18/vocabu
 Use returned PCM in a stateless loopback request. Keep the phrase slot independent and let a check yield to translation. Cap voice checks at 25 seconds and fall back explicitly to written text. Keep the last result in its originating tab on Stop. Expose manual copy and a plain external link only. Never treat a round trip as a correctness score.
 
 Keep Small greedy recognition. Beam two was slower with uneven effects across languages. Prior recognition as context increased missed terms in a small generated comparison. Expose exact same-language recognition separately from translation inventory. See [Phase 18 findings](reports/phase-18/check-meaning.md).
+
+## 2026-12-23 UTC · Preserve quiet words before recognition
+
+Keep Small greedy, one normal pass and verification on request. Preserve normal pre-roll alignment while waiting for evidence of quieter speech. A 20 ms shift hurt recognition during development. Use limited gain for sustained soft passages beside loud speech. Avoid splitting an active word at exactly 12 seconds. The 15-second server limit remains.
+
+Treat numeric, time, currency, name and negation comparisons as tentative. Never correct a transcript from its expected translation. A separate written-text diagnostic is restricted to tests. See [measurements and limitations](reports/phase-18/quiet-capture.md).
+
+## 2026-12-26 UTC · Phase 18 forward recognition
+
+Retain quiet capture, existing gain and Small greedy. [Fixing leading digital silence at 200 ms](reports/phase-18/recognition-quality.md) increased development and reserved word errors. Keep that transform in the offline study only.
+
+The installed decoder stops at 160 generated IDs for a configured limit of 320 and strips the end token. Allow one extra ID in a single forward call to distinguish a complete 160-token result from overflow. Ask for a repeat on overflow or malformed text. Preserve replay and the separate generated-voice check. Validate the effective limit again before changing backends.
