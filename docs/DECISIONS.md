@@ -113,3 +113,7 @@ Evaluate forward Turbo separately from the fixed Small generated-voice checker. 
 Keep the microphone launch and folder map in the [README](../README.md). Store project history here and measured evidence under [reports](../reports/). Preserve the existing model, data and journal paths so earlier checks can run at their recorded revisions. The Windows benchmark and scripted replay live in `legacy/`.
 
 Default pytest discovery starts in `tests/` to avoid collecting third-party runtime tests. Run model and browser checks explicitly. Keep dependency pins together and include them in future source digests.
+
+## 2026-12-27 UTC · Git attribution and historical verification
+
+The owner authorized a one-time replacement of main and four Phase 18 branch histories using explicit leases. Keep the normal no-force-push rule. Use the corrected snapshots with identical file trees for historical checks. Six journal references require temporary aliases inside an isolated Git directory while the original verifier runs. Preserve journal bytes and all digest checks. Other clones should fetch the corrected branches and reapply any unpublished work separately to avoid restoring obsolete history.

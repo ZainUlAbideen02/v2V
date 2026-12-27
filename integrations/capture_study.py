@@ -47,7 +47,7 @@ HOLDOUT = [
 
 
 def baseline():
-    for rev in ("a194c197b2276bb971dd762e92f1f941e8610b6a","c733447f6f1dc8a4f8efd15d708ec8b26d6ec3d1"):
+    for rev in ("1013c71f499a66056293367da3fd54ca9f567dc4","c733447f6f1dc8a4f8efd15d708ec8b26d6ec3d1"):
         old = subprocess.run(["git","show",rev+":v2v/web/mic.js"],capture_output=True)
         if old.returncode == 0:
             return old.stdout.decode()

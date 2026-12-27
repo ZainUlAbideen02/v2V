@@ -4,7 +4,32 @@ import argparse,subprocess,sys,os,tempfile,shutil,json
 from .audit_runs import require
 from .trials import ROOT
 
-BASE="42584a6f2cb031b34ce854baf9b04881e029cb61"
+BASE="6479f937026fbd7708e55790f177cbb40b204975"
+
+# The immutable Phase 18 journals store pre-attribution commit IDs. Their
+# verifier calls git show on these six snapshots when a source file differs.
+JOURNAL_REVISIONS = {
+    "e0fc50099f8913537864bf935e8ef2dad62bcec1": "13d1ebc6685b4c9ee0bd69d4d0b67da44627dcc1",
+    "33be79923a9a84bfb6cfb4b4e8169b645ab5dd95": "e55195ed9174463ac4fe0761047366b4a572ce9e",
+    "203c94bb48fdbdf41e6f070f19c8c595b36414c7": "4826fa460292d16591aef52d763478ebd1d503d3",
+    "9494a1b1c7e98ec56e9f0248f631294c2bad6e63": "4de22fd4f072480da9ebb6e8e504f2741b88cc85",
+    "ccffbf48364375db46f309fad35e99e2ae620ad0": "eeada2280650a0fec704c5a023c69883ddf5821f",
+    "350abc428ff58662ce583dd4a0593d6398d2eb5d": "49c12e33d47616564cda209cad0811c4dd1303a3"
+}
+
+
+def journal_environment(root):
+    """Give only the historical subprocess temporary Git aliases for identical trees."""
+    objects = subprocess.check_output(
+        ["git", "rev-parse", "--path-format=absolute", "--git-path", "objects"], text=True
+    ).strip()
+    git_dir = root.resolve() / "journal.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(git_dir)], check=True)
+    env = dict(os.environ, GIT_DIR=str(git_dir), GIT_ALTERNATE_OBJECT_DIRECTORIES=objects)
+    aliases = "".join(f"create refs/replace/{old} {new}\n" for old,new in JOURNAL_REVISIONS.items())
+    subprocess.run(["git", "update-ref", "--stdin"], input=aliases, text=True, check=True, env=env)
+    return env
+
 
 def historical(revision=BASE, command=("v2v.studies","17")):
     # Product and web files carry Phase 17 hashes. Never rewrite or relax them.
@@ -25,12 +50,13 @@ def historical(revision=BASE, command=("v2v.studies","17")):
                 shutil.copyfile(path,root/path)
         for folder in ("reports","private"):
             (root/folder).symlink_to(Path(folder).resolve(),target_is_directory=True)
-        subprocess.run([sys.executable,"-B","-m",*command],cwd=root,check=True,timeout=90)
+        env = journal_environment(root) if revision != BASE else None
+        subprocess.run([sys.executable,"-B","-m",*command],cwd=root,check=True,timeout=90,env=env)
 
 
 def recorded_report():
     # Execute the unchanged report verifier against its measured sources and journals.
-    historical("ffd9444223f339a1051fc8382539889b0409f294", ("v2v.conversation_report",))
+    historical("692138b1b6327fc1030e9d03d3eb5ac45b65a72d", ("v2v.conversation_report",))
 
 
 def browser(test):

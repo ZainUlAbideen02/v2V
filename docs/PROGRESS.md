@@ -148,3 +148,7 @@ Matched generated-speech panel reduced word edits across all six languages (`327
 Reviewed `8d3e918`. Moved project notes, pinned environments, legacy scripts and their tests into dedicated folders. The [README](../README.md) now separates normal microphone use from optional previews and replay. The application, model files and historical measurements are unchanged.
 
 The default unit run now covers the previous 343 tests, seven earlier replay and streaming tests and a new check for dependency pins. All 351 passed. The 17 real integrations passed and the historical checks verified Phase 17 and 17 Phase 18 journals. See [review details](../reports/phase-18/neural-upgrade.md#independent-review-and-reproduction).
+
+## 2026-12-27 UTC · History repair
+
+Verified matching file trees across all 82 prior commits. The corrected cleanup snapshot includes the complete project and supersedes the conflicting older main. Retargeted historical source lookups to equivalent commits without changing measurements. Passed 351 tests and the Phase 6–11 review. A single-branch clone without the obsolete commits passed Phase 17 verification and all 17 Phase 18 journals.

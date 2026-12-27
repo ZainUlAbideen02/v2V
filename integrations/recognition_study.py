@@ -24,7 +24,7 @@ from v2v.mt import chrf
 from v2v.profiles import Profiles, translate
 from v2v.whisper import features
 
-BASE = "608bab17e81d229622337d5b230ac11cf883632a"
+BASE = "3ccfba812f3f5ebbd20ad5d23db5d99145c5a4f3"
 RESERVED = "873db13c1db4c0d00f76185c8dcb931838faf3c14955a554889349d7fad20ae0"
 
 # Ordered literal checks for the pinned private panel, specified before decoding.

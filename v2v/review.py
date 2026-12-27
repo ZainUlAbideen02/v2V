@@ -4,12 +4,12 @@ from pathlib import Path
 from .live import DATA,dev
 
 COMMITS={
-    6:"1cb3476274840a86df3ea3795e77dc8deb720021",
-    7:"68ffa4e09d8d6b43fab68ec1ee07ff9c2ed64eb5",
-    8:"95f0637fe291a7aee2dc0e521f9cb716ac5ee9d9",
-    9:"a1e2ffcb1022565f0dfed85dac00b094f6dee766",
-    10:"c6c4d39646e34baee0e5b32ec58d822d5b64e6f5",
-    11:"242ed51abf449292c2f6ccb8088be2da2c51ea75",
+    6:"d4e8762639844cf3ddee9e8bc1d61c8514c09b4e",
+    7:"22a7e7c336a2b49ce406df8c0354133e32e6619d",
+    8:"f6c035e27d5bd9ee1fb20a17a49820a9ef391964",
+    9:"12c04b4e4b6db5fe2db8ff72b353bb793e33ddc8",
+    10:"8052dc37d66272b00a1c41a103a914f7a2aa0d18",
+    11:"44b2815de7940901ec1e4b61df2e8e4963340259",
 }
 
 def verify(n):
