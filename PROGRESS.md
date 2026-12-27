@@ -132,3 +132,7 @@ Added a microphone-only check for decoder overflow and malformed UTF-8. The fina
 Started from verified main at `dfc6890`. Reproduced the simulated Check meaning prefix failure and shared the one-pass completion guard. Added opt-in macOS readback with explicit locale bindings. [Measurements and exact commands](reports/phase-18/natural-voice.md) cover 14 matched multilingual scripts and nine browser pairs. Fewer word edits overall, higher synthesis and browser latency. Human listening pending.
 
 Dependency checks, 339 ordinary tests, 14 model integrations, one additional real Mac cancellation and restart test, both muted Chrome runs and 17 historical journals passed. The private player loaded all 28 clips paused. No physical devices, software installation or model downloads. No main merge or release.
+
+## 2026-12-27 UTC · Phase 18 independent voice review
+
+Reproduced 71 versus 34 word edits in 14 generated pairs on 8caaca2. Passed 339 ordinary tests, 15 real integrations, native muted Chrome and 17 journal checks. Added aggregate-only paired direction and same-text diagnostics. The Urdu readback gap persisted with translation bypassed. [Evidence, sources and commands](reports/phase-18/voice-research.md). No model installation, device use or changes to product defaults.

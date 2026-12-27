@@ -97,3 +97,7 @@ The installed decoder stops at 160 generated IDs for a configured limit of 320 a
 ## 2026-12-27 UTC · Phase 18 readback
 
 Keep eSpeak NG as the default. Make each regional compact voice an explicit launch choice. [Matched generated speech](reports/phase-18/natural-voice.md) yielded fewer recognition errors overall with macOS, higher latency and some regressions. Require listening review before promotion. Preserve target text and check the returned samples on demand. Use one request-local completion guard for both microphone and generated speech, without modifying historical model adapters.
+
+## 2026-12-27 UTC · Phase 18 voice research
+
+Prioritize separate recognition and voice comparisons. Preserve exact language selection and existing defaults pending matched evaluation. Use listener judgments alongside automatic checks. The [neural shortlist](reports/phase-18/voice-research.md) records untested candidates and distribution questions. No model adoption or release approval.
