@@ -12,10 +12,10 @@ The holdout remains untouched by model work. The Phase 2 reader verifies the fro
 
 ## Environment and discovery
 
-From a new terminal at the repository root use the existing .venv. For a new environment follow the pinned baseline in the [root guide](../README.md) first. Add only approved component dependencies. All new wheels were installed from PyPI into the project venv. Keep the original Phase 1 snapshot unchanged.
+From a new terminal at the repository root use the existing .venv. For a new environment follow the pinned baseline in the [setup guide](../docs/setup.md) first. Add only approved component dependencies. All new wheels were installed from PyPI into the project venv. Keep the original Phase 1 snapshot unchanged.
 
 ```zsh
-.venv/bin/python -m pip --isolated install --no-cache-dir --only-binary=:all: --index-url https://pypi.org/simple -r requirements-components.txt
+.venv/bin/python -m pip --isolated install --no-cache-dir --only-binary=:all: --index-url https://pypi.org/simple -r requirements/components.txt
 .venv/bin/python -m pip check
 .venv/bin/python -m v2v.assets fetch --online
 ```

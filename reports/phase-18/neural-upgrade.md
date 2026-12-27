@@ -15,7 +15,7 @@ The regional arguments select pronunciation profiles explicitly. Kitten's publis
 
 ## Assets and boundaries
 
-Owner approved both groups. [Asset pins](../../v2v/neural_assets.json) contain revisions, exact sizes and upstream content hashes. Verify local files on startup. Only the explicit preparation command fetches. The isolated [wheel pins](../../requirements-neural.txt) share NumPy and packaging with the project. Runtime speech workers load local paths only and deny Python socket connects and DNS lookups. This check does not audit every OS or native-library operation.
+Owner approved both groups. [Asset pins](../../v2v/neural_assets.json) contain revisions, exact sizes and upstream content hashes. Verify local files on startup. Only the explicit preparation command fetches. The isolated [wheel pins](../../requirements/neural.txt) share NumPy and packaging with the project. Runtime speech workers load local paths only and deny Python socket connects and DNS lookups. This check does not audit every OS or native-library operation.
 
 * [QnVoice Urdu Matcha](https://huggingface.co/CholoAsis/qnvoice-urdu-matcha-tts/tree/9bb9af55cb2988e1faf8ff219246e22331d79fee) uses 129,971,822 bytes including notices, vocabulary, acoustic model and matching HiFi-GAN. [Reference preprocessing](https://github.com/ceasis/hf-urdu-text-to-speech-model) normalizes Unicode and expands decimal digits individually. Refuse unknown vocabulary, blank output and oversize content. Split on sentence boundaries and word-wrap at 100 characters, with 200 ms pauses. Apache-2.0 acoustic derivative and MIT vocoder. The release flags unresolved dataset and speaker rights. Local research only, no commercial distribution.
 * [KittenTTS 2 Mini](https://huggingface.co/KittenML/kitten-tts-2-mini/tree/8e89ae2a718ee4bb893c67d67657e520e6112faf) uses 111,751,343 bytes including INT8 ONNX, five packs and a US pronunciation dictionary. The configuration declares 118 voices across da, de, en, es, fi, fr, hi, it, ja, ko, nl, pt, ru, sv, sw and tr. Five packs installed with 49 speaker entries. One explicit speaker tested per pack. List declared and prepared voices with `.venv/bin/python -m v2v.neural`. Urdu, Arabic and Vietnamese are absent. The [upstream runtime](https://github.com/KittenML/KittenTTS) informed the length-indexed style and duration handling. This adapter uses local CMU entries and verified eSpeak NG IPA with stress and phoneme folding. It does not replicate the full Misaki/BART frontend. Unsupported symbols, scripts or token lengths may yield text only. Model license Apache-2.0. Review voice, lexicon and eSpeak rights separately before any packaging.
@@ -111,3 +111,28 @@ Directional diagnosis: `en → ur` (n=10) ASR `22/217`, chrF2 speech/ref `39.71 
 * `.venv/bin/python -m v2v.verify_conversation --only report` — `17 journals` verified, delivery withheld.
 * Loopback preview `http://127.0.0.1:8820` served `mic.js`, exposed all eight expected `voiceLabels`, and passed generated `/phrase` + `/check` for Urdu (`6.12 s` PCM, `heard=True`, `back=True`) and Spanish (`3.55 s` PCM, `heard=True`, `back=True`).
 * Rollback: omit `--neural-voice` (and `--mac-voice`) for eSpeak NG; omit `--turbo-for` for Small.
+
+## Independent review and reproduction
+
+2026-12-27 UTC · Reviewed `8d3e9184b037b36db7b722b7797b8d0c40691de4` on the prepared Mac. The running preview on port 8820 exposes the six neural and two macOS voice labels above. Its launch arguments select Small. To evaluate Turbo in a separate session, use a free port and add `--turbo-for ur,en` for those spoken languages. Other inputs and the reverse check retain Small.
+
+- Reran the paired recognition study on 29 eligible development recordings in three languages. Small made 188 word edits and Turbo made 109 across 676 words (27.81% → 16.12%). All six translation scores above reproduced to two decimals. The nine-word synthetic Urdu sample regressed at normal level (6 → 8 edits) and quiet level (8 → 10). This leaves conversational performance open.
+- Rescored saved transcripts for 120 paired examples in six languages. Word edits against the scripts matched the report, 327 with eSpeak and 166 with neural speech across 549 reference words. No clips were regenerated for this check. Hindi cue flags rose from two to four. A human listening assessment remains open.
+- Muted Chrome rerun with generated input and Small fixed, eight pairs per level. All translated texts matched between voice choices. At normal level, median time from speech end to a ready audio buffer rose from 1.55 to 2.27 seconds, with p95 rising from 1.62 to 2.84 seconds. At quiet level the medians were 1.53 and 2.30 seconds, with p95 of 1.66 and 2.82 seconds. The added delay exceeds the 300 ms target. No physical microphone or playback.
+- After cleanup the default suite passed 351 tests including seven moved legacy tests and one dependency digest regression. Explicit real-model runs passed all 17 checks. Phase 17 verification and 17 historical Phase 18 journals passed. Model and dependency checks passed. Preserve the original evidence above for its measured revision.
+
+Run from the project root with the local models, test fixtures, private panel and journals available. The browser and Turbo comparisons are separate runs.
+
+```sh
+.venv/bin/python -m pip check
+PYTHONPATH=private/neural/runtime .venv/bin/python -m pip check
+.venv/bin/python -m v2v.assets check
+.venv/bin/python -m v2v.upgrade check
+.venv/bin/python -m pytest -q
+.venv/bin/python -m pytest -q integrations/asr_real.py integrations/mt_real.py integrations/tts_real.py integrations/cascade_real.py integrations/meaning_real.py integrations/native_real.py integrations/neural_real.py
+.venv/bin/python -m integrations.neural_browser
+.venv/bin/python -m integrations.turbo_study
+.venv/bin/python -m v2v.verify_conversation --only historical
+.venv/bin/python -m v2v.verify_conversation --only report
+.venv/bin/python -m legacy.replay
+```

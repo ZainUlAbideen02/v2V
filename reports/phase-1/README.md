@@ -4,7 +4,7 @@
 
 ## Evidence
 
-[Diagnostics](20261222T191726510392Z-diagnostics.json) · [Quick smoke test](20261222T191727644242Z-quick.json) · [Full run](20261222T191728859183Z-full.json) · [Test summary](review.json) · [Pinned environment](../../requirements-macos-arm64.txt)
+[Diagnostics](20261222T191726510392Z-diagnostics.json) · [Quick smoke test](20261222T191727644242Z-quick.json) · [Full run](20261222T191728859183Z-full.json) · [Test summary](review.json) · [Pinned environment](../../requirements/macos-arm64.txt)
 
 Run starts were 2026-12-22 at 19:17:26, 19:17:27 and 19:17:28 UTC. Each ID is the corresponding filename stem. HEAD was ab77f3347fa830f8a2c4be69360f19e43d697248 with uncommitted Mac changes. The measured source SHA-256 was `d7adaf3ece3a9a16d48626d4e0417cab78d1629031b96b5a701a1ab1438ffd0c`. The verifier hashes sorted v2v/*.py, tests/*.py and requirements*.txt paths and contents separated by NUL bytes. The seven upstream tests are identified by the unchanged base revision.
 

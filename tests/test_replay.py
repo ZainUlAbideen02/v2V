@@ -1,6 +1,6 @@
 import unittest
 
-from replay import demo, replay
+from legacy.replay import demo, replay
 
 
 class ReplayTests(unittest.TestCase):

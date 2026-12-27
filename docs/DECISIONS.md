@@ -12,7 +12,7 @@
 
 ## Phase 2 · 2026-12-22 UTC
 
-- Select the pinned CC BY 4.0 FLEURS release for matching priority-language and control coverage. The [source audit](reports/phase-2/SOURCES.md) records the alternatives and rights. Public bounded archive prefixes limit transfer but introduce order bias. Revisit when a larger sampling frame is authorized.
+- Select the pinned CC BY 4.0 FLEURS release for matching priority-language and control coverage. The [source audit](../reports/phase-2/SOURCES.md) records the alternatives and rights. Public bounded archive prefixes limit transfer but introduce order bias. Revisit when a larger sampling frame is authorized.
 - Keep original dev/test boundaries. Shared source text IDs justify multiway alignment. Never classify a shared English source as proof of a direct Urdu–Vietnamese translation. Count repeated directional views separately from unique recordings.
 - Keep audio outside speaker certification because the indexes lack reliable speaker groups. Reconsider when trustworthy metadata or a suitably licensed replacement becomes available. No speaker embeddings. Content checks cannot establish speaker identity.
 - Preserve raw UTF-8 prompts and original float32 WAVs. Validate files against the pinned indexes on every offline rebuild. Keep data and record-level exclusions private. Aggregate evidence and source checksums support review without redistributing the corpus.
@@ -39,30 +39,30 @@ Use actual monotonic active replay time for the long study. Wall clock gaps cons
 
 ### Phase 13 · 2026-12-23 UTC · Paired model evaluation
 
-Small improves development recognition at higher cost. Keep Tiny and greedy defaults. See [evidence](reports/phase-13/README.md). Live delivery and publication remain closed.
+Small improves development recognition at higher cost. Keep Tiny and greedy defaults. See [evidence](../reports/phase-13/README.md). Live delivery and publication remain closed.
 
 ### Phase 14 · 2026-12-23 UTC · Causal shadow comparison
 
-The experimental policy defers all natural histories. Keep it isolated. See [evidence](reports/phase-14/README.md). Live delivery and publication remain closed.
+The experimental policy defers all natural histories. Keep it isolated. See [evidence](../reports/phase-14/README.md). Live delivery and publication remain closed.
 
 ### Phase 15 · 2026-12-23 UTC · Isolated two-way generated media
 
-Use exact synthetic packets on loopback. Physical devices remain unavailable. See [evidence](reports/phase-15/README.md). Live delivery and publication remain closed.
+Use exact synthetic packets on loopback. Physical devices remain unavailable. See [evidence](../reports/phase-15/README.md). Live delivery and publication remain closed.
 
 ### Phase 16 · 2026-12-23 UTC · Clocked scheduler comparison
 
-Deadline scheduling reduced start drift. Audio debt and sleep interruptions prevent promotion. See [evidence](reports/phase-16/README.md). Live delivery and publication remain closed.
+Deadline scheduling reduced start drift. Audio debt and sleep interruptions prevent promotion. See [evidence](../reports/phase-16/README.md). Live delivery and publication remain closed.
 
 ### Phase 17 · 2026-12-23 UTC · Validate the local silent research app
 
-Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 tests and seven real integrations. Coordinate checkout handoff before edits. See [evidence](reports/phase-17/README.md). Live delivery and publication remain closed.
+Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 tests and seven real integrations. Coordinate checkout handoff before edits. See [evidence](../reports/phase-17/README.md). Live delivery and publication remain closed.
 
 ## 2026-12-23 UTC · Phase 18
 
 - Keep Tiny as the lower-compute default. Small, quiet detection and cap retry remain explicit. Never fetch, substitute or mutate a participant’s loaded model on a profile change.
 - Separate a stable clause request from the whole provisional caption. Preserve critical-cue, unknown-language and revision deferrals at finality. Retain the noneligible full final probe for diagnostic compatibility when no prior span exists. Withhold long decoder loops, and never send any model PCM to a participant.
 - Measure against source frame deadlines. Raising the capture bound from three to eight seconds preserved inputs under concurrent Small decoding but increased visible delay. Keep busy and failed inputs in the denominator. A lower median among survivors cannot clear reliability.
-- Keep the HTTP generated-media test and local AudioData decoding separate from in-process inference. No external discovery, active device grants or human certification. [Phase 18](reports/phase-18/README.md).
+- Keep the HTTP generated-media test and local AudioData decoding separate from in-process inference. No external discovery, active device grants or human certification. [Phase 18](../reports/phase-18/README.md).
 
 ## 2026-12-23 UTC · Phase 18 microphone fix
 
@@ -74,36 +74,42 @@ Keep recognition local. No downloadable local Canto-2 model was verified. Queue 
 
 ## 2026-12-23 UTC · Context remains experimental
 
-Keep the existing microphone decoder. The [paired study](reports/phase-18/vocabulary.md) found more word edits with broad hints. Evaluate term recovery alongside false substitutions, full-transcript errors, latency and downstream meaning before promotion.
+Keep the existing microphone decoder. The [paired study](../reports/phase-18/vocabulary.md) found more word edits with broad hints. Evaluate term recovery alongside false substitutions, full-transcript errors, latency and downstream meaning before promotion.
 
 ## 2026-12-23 UTC · Check meaning
 
 Use returned PCM in a stateless loopback request. Keep the phrase slot independent and let a check yield to translation. Cap voice checks at 25 seconds and fall back explicitly to written text. Keep the last result in its originating tab on Stop. Expose manual copy and a plain external link only. Never treat a round trip as a correctness score.
 
-Keep Small greedy recognition. Beam two was slower with uneven effects across languages. Prior recognition as context increased missed terms in a small generated comparison. Expose exact same-language recognition separately from translation inventory. See [Phase 18 findings](reports/phase-18/check-meaning.md).
+Keep Small greedy recognition. Beam two was slower with uneven effects across languages. Prior recognition as context increased missed terms in a small generated comparison. Expose exact same-language recognition separately from translation inventory. See [Phase 18 findings](../reports/phase-18/check-meaning.md).
 
 ## 2026-12-23 UTC · Preserve quiet words before recognition
 
 Keep Small greedy, one normal pass and verification on request. Preserve normal pre-roll alignment while waiting for evidence of quieter speech. A 20 ms shift hurt recognition during development. Use limited gain for sustained soft passages beside loud speech. Avoid splitting an active word at exactly 12 seconds. The 15-second server limit remains.
 
-Treat numeric, time, currency, name and negation comparisons as tentative. Never correct a transcript from its expected translation. A separate written-text diagnostic is restricted to tests. See [measurements and limitations](reports/phase-18/quiet-capture.md).
+Treat numeric, time, currency, name and negation comparisons as tentative. Never correct a transcript from its expected translation. A separate written-text diagnostic is restricted to tests. See [measurements and limitations](../reports/phase-18/quiet-capture.md).
 
 ## 2026-12-26 UTC · Phase 18 forward recognition
 
-Retain quiet capture, existing gain and Small greedy. [Fixing leading digital silence at 200 ms](reports/phase-18/recognition-quality.md) increased development and reserved word errors. Keep that transform in the offline study only.
+Retain quiet capture, existing gain and Small greedy. [Fixing leading digital silence at 200 ms](../reports/phase-18/recognition-quality.md) increased development and reserved word errors. Keep that transform in the offline study only.
 
 The installed decoder stops at 160 generated IDs for a configured limit of 320 and strips the end token. Allow one extra ID in a single forward call to distinguish a complete 160-token result from overflow. Ask for a repeat on overflow or malformed text. Preserve replay and the separate generated-voice check. Validate the effective limit again before changing backends.
 
 ## 2026-12-27 UTC · Phase 18 readback
 
-Keep eSpeak NG as the default. Make each regional compact voice an explicit launch choice. [Matched generated speech](reports/phase-18/natural-voice.md) yielded fewer recognition errors overall with macOS, higher latency and some regressions. Require listening review before promotion. Preserve target text and check the returned samples on demand. Use one request-local completion guard for both microphone and generated speech, without modifying historical model adapters.
+Keep eSpeak NG as the default. Make each regional compact voice an explicit launch choice. [Matched generated speech](../reports/phase-18/natural-voice.md) yielded fewer recognition errors overall with macOS, higher latency and some regressions. Require listening review before promotion. Preserve target text and check the returned samples on demand. Use one request-local completion guard for both microphone and generated speech, without modifying historical model adapters.
 
 ## 2026-12-27 UTC · Phase 18 voice research
 
-Prioritize separate recognition and voice comparisons. Preserve exact language selection and existing defaults pending matched evaluation. Use listener judgments alongside automatic checks. The [neural shortlist](reports/phase-18/voice-research.md) records untested candidates and distribution questions. No model adoption or release approval.
+Prioritize separate recognition and voice comparisons. Preserve exact language selection and existing defaults pending matched evaluation. Use listener judgments alongside automatic checks. The [neural shortlist](../reports/phase-18/voice-research.md) records untested candidates and distribution questions. No model adoption or release approval.
 
 ## 2026-12-27 UTC · Phase 18 neural candidates
 
-Keep neural readback behind explicit per-target bindings. The [matched pilot](reports/phase-18/neural-upgrade.md) reduced generated-speech word edits in six languages, but Hindi cue flags increased and warm browser p95 missed the proposed allowance. Never silently switch speakers on failure. Keep pronunciation experiments outside the app. Require fluent review before promotion and resolve QnVoice speaker rights before any commercial use.
+Keep neural readback behind explicit per-target bindings. The [matched pilot](../reports/phase-18/neural-upgrade.md) reduced generated-speech word edits in six languages, but Hindi cue flags increased and warm browser p95 missed the proposed allowance. Never silently switch speakers on failure. Keep pronunciation experiments outside the app. Require fluent review before promotion and resolve QnVoice speaker rights before any commercial use.
 
 Evaluate forward Turbo separately from the fixed Small generated-voice checker. Use the installed CTranslate2 Metal runtime with its own tokenizer, 128-band features and measured token guard. Preserve the existing direct translator. Both IndicTrans2 directions require separate access.
+
+## 2026-12-27 UTC · Repository layout
+
+Keep the microphone launch and folder map in the [README](../README.md). Store project history here and measured evidence under [reports](../reports/). Preserve the existing model, data and journal paths so earlier checks can run at their recorded revisions. The Windows benchmark and scripted replay live in `legacy/`.
+
+Default pytest discovery starts in `tests/` to avoid collecting third-party runtime tests. Run model and browser checks explicitly. Keep dependency pins together and include them in future source digests.

@@ -31,7 +31,9 @@ def versions():
 def source_digest():
     digest = hashlib.sha256()
     paths = list(Path("v2v").glob("*.py")) + list(Path("tests").glob("*.py"))
-    for path in sorted(paths + list(Path(".").glob("requirements*.txt"))):
+    paths.extend(Path(".").glob("requirements*.txt"))
+    paths.extend(Path("requirements").glob("*.txt"))
+    for path in sorted(paths):
         digest.update(path.as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
     return digest.hexdigest()
 

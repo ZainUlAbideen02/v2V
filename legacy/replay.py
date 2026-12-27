@@ -1,5 +1,5 @@
 """Replay one utterance with scripted target hypotheses and audio timestamps."""
-from streaming import PCMFrames, PrefixGate
+from .streaming import PCMFrames, PrefixGate
 
 
 def replay(chunks, hypotheses):

@@ -84,3 +84,15 @@ def test_report_preserves_failure_and_cannot_overwrite(tmp_path, monkeypatch):
     assert loaded["command"].endswith("--quick") and len(loaded["source_sha256"]) == 64
     with pytest.raises(FileExistsError):
         report.save(data)
+
+
+def test_source_digest_includes_dependency_pins(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "requirements").mkdir()
+    for path in (tmp_path / "requirements.txt", tmp_path / "requirements" / "neural.txt"):
+        before = report.source_digest()
+        path.write_text("example==1\n")
+        assert report.source_digest() != before
+        pinned = report.source_digest()
+        path.write_text("example==2\n")
+        assert report.source_digest() != pinned

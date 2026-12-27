@@ -1,6 +1,6 @@
 import unittest
 
-from streaming import PCMFrames, PrefixGate
+from legacy.streaming import PCMFrames, PrefixGate
 
 
 class StreamingTests(unittest.TestCase):

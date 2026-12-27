@@ -1,5 +1,9 @@
 # Project context
 
+## Current app · 2026-12-27 UTC
+
+The [microphone app](../README.md) translates phrases on one Mac. Spoken input and output are selected separately. Whisper Small, M2M100 and eSpeak NG are the defaults. [Neural voices and Turbo](../reports/phase-18/neural-upgrade.md) are separate experiments. The two-client replay is a silent research tool. The goals below extend beyond the current app.
+
 V2V is a general-purpose multilingual communication engine. Each participant selects their spoken language and preferred listening language independently. Discover installed capabilities per stage, preserve regional and script variants and expose every reliable direction. No country, pair, fixed language count or English bridge defines the product. The historical inspiration and the local three-language pilot are examples only. Require explicit pivot selection, evidence per direction and transparent unsupported results.
 
 ## What correctness means
@@ -14,7 +18,7 @@ Compare a replaceable cascade with direct speech translation on identical sample
 
 ## Evidence and constraints
 
-The historical Windows plan has been superseded by local Mac execution. The [Phase 1 measurements](reports/phase-1/README.md) establish an M1 Pro, 10 cores, 32 GiB unified memory, native arm64 Python and real MPS operations. Earlier JavaScript assertions and the repository's scripted replay only illustrate behavior under supplied hypotheses. Phase 1 evaluated no speech model or translation pipeline.
+The historical Windows plan has been superseded by local Mac execution. The [Phase 1 measurements](../reports/phase-1/README.md) establish an M1 Pro, 10 cores, 32 GiB unified memory, native arm64 Python and real MPS operations. Earlier JavaScript assertions and the repository's scripted replay only illustrate behavior under supplied hypotheses. Phase 1 evaluated no speech model or translation pipeline.
 
 Keep execution, training, data and models local. Use GitHub for code, sanitized documentation and compact evidence. Avoid cloud processing, paid dependencies and trial-based services. Keep audio private, temporary and consented. Voice identity transfer would require explicit opt-in, withdrawal and a generic fallback. Future rooms need authentication, encrypted transport and per-listener isolation.
 
@@ -27,16 +31,16 @@ Keep execution, training, data and models local. Use GitHub for code, sanitized 
 
 ## Phase 2 evidence
 
-The owner and reviewer cleared dataset preparation after Phase 1. The [multilingual pilot](reports/phase-2/README.md) uses FLEURS read speech and shared human-written references in Urdu, Vietnamese and English. Multiway alignment supports evaluation in either direction. Speaker diversity and dev/test separation remain unknown. Treat source tags as provisional. Keep test examples away from rule design, tuning and training. The pilot provides no evidence of model quality, translation latency or conversational readiness.
+The owner and reviewer cleared dataset preparation after Phase 1. The [multilingual pilot](../reports/phase-2/README.md) uses FLEURS read speech and shared human-written references in Urdu, Vietnamese and English. Multiway alignment supports evaluation in either direction. Speaker diversity and dev/test separation remain unknown. Treat source tags as provisional. Keep test examples away from rule design, tuning and training. The pilot provides no evidence of model quality, translation latency or conversational readiness.
 
 ## Phase 4 evidence
 
-A local multilingual model retranslates available text prefixes, using explicit language selection and optional pivots. Provisional gates can defer an uncertain release but cannot prove final correctness. An exploratory punctuation rule permitted an early release later contradicted by the model. Keep such variants away from playback. See the [translation evidence](reports/phase-4/README.md).
+A local multilingual model retranslates available text prefixes, using explicit language selection and optional pivots. Provisional gates can defer an uncertain release but cannot prove final correctness. An exploratory punctuation rule permitted an early release later contradicted by the model. Keep such variants away from playback. See the [translation evidence](../reports/phase-4/README.md).
 
 
 ## Phase 3 and 5 evidence
 
-Recognition emitted partials on paced development speech, with frequent revisions and stability conflicts. The [synthesis component](reports/phase-5/README.md) produced actual PCM for four generic language profiles and replayed earlier commitments with a silent sink. Sustained overproduction delayed input despite a bounded audio queue. Neither early ASR partials nor early output from original phrase fixtures establish safe early translation. Independent review must precede Phase 6.
+Recognition emitted partials on paced development speech, with frequent revisions and stability conflicts. The [synthesis component](../reports/phase-5/README.md) produced actual PCM for four generic language profiles and replayed earlier commitments with a silent sink. Sustained overproduction delayed input despite a bounded audio queue. Neither early ASR partials nor early output from original phrase fixtures establish safe early translation. Independent review must precede Phase 6.
 
 ## 2026-12-22 UTC
 The independent baseline review cleared offline integration through Phase 12. A final model string may be wrong. Experimental rendering has no delivery permission. No live or public use is approved.
@@ -47,27 +51,27 @@ The loopback app uses independent source preferences and per-listener subscripti
 
 ### Phase 13 · 2026-12-23 UTC · Paired model evaluation
 
-Small improves development recognition at higher cost. Keep Tiny and greedy defaults. See [evidence](reports/phase-13/README.md). Live delivery and publication remain closed.
+Small improves development recognition at higher cost. Keep Tiny and greedy defaults. See [evidence](../reports/phase-13/README.md). Live delivery and publication remain closed.
 
 ### Phase 14 · 2026-12-23 UTC · Causal shadow comparison
 
-The experimental policy defers all natural histories. Keep it isolated. See [evidence](reports/phase-14/README.md). Live delivery and publication remain closed.
+The experimental policy defers all natural histories. Keep it isolated. See [evidence](../reports/phase-14/README.md). Live delivery and publication remain closed.
 
 ### Phase 15 · 2026-12-23 UTC · Isolated two-way generated media
 
-Use exact synthetic packets on loopback. Physical devices remain unavailable. See [evidence](reports/phase-15/README.md). Live delivery and publication remain closed.
+Use exact synthetic packets on loopback. Physical devices remain unavailable. See [evidence](../reports/phase-15/README.md). Live delivery and publication remain closed.
 
 ### Phase 16 · 2026-12-23 UTC · Clocked scheduler comparison
 
-Deadline scheduling reduced start drift. Audio debt and sleep interruptions prevent promotion. See [evidence](reports/phase-16/README.md). Live delivery and publication remain closed.
+Deadline scheduling reduced start drift. Audio debt and sleep interruptions prevent promotion. See [evidence](../reports/phase-16/README.md). Live delivery and publication remain closed.
 
 ### Phase 17 · 2026-12-23 UTC · Validate the local silent research app
 
-Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 tests and seven real integrations. Coordinate checkout handoff before edits. See [evidence](reports/phase-17/README.md). Live delivery and publication remain closed.
+Launch with .venv/bin/python -m v2v.product. The local silent demo passed 181 tests and seven real integrations. Coordinate checkout handoff before edits. See [evidence](../reports/phase-17/README.md). Live delivery and publication remain closed.
 
 ## 2026-12-23 UTC · Conversation experiment
 
-The product now binds verified Tiny or Small recognition to individual replay participants. A growing ASR revision may confirm an intact source clause for a separate translation request. A private receiver checks packet continuity and silent consumption. Revisions after commitment are conflicts. An authored reciprocal timing demonstration produced such conflicts on every early view. Development recordings did not establish safe early usefulness. See [Phase 18](reports/phase-18/README.md).
+The product now binds verified Tiny or Small recognition to individual replay participants. A growing ASR revision may confirm an intact source clause for a separate translation request. A private receiver checks packet continuity and silent consumption. Revisions after commitment are conflicts. An authored reciprocal timing demonstration produced such conflicts on every early view. Development recordings did not establish safe early usefulness. See [Phase 18](../reports/phase-18/README.md).
 
 ## 2026-12-23 UTC · Phase 18 microphone fix
 
@@ -75,8 +79,8 @@ The default product is a single-user local microphone translator. It accepts sho
 
 ## 2026-12-23 UTC · Phase 18 local meaning checks
 
-The default microphone page keeps one current result per tab for an optional local voice or text check. Same-language recognition is available even without a translation pair. The 15 additional input choices are experimental transcription only. See [measurements and review commands](reports/phase-18/check-meaning.md). Separate silent replay and remote delivery gates are unchanged.
+The default microphone page keeps one current result per tab for an optional local voice or text check. Same-language recognition is available even without a translation pair. The 15 additional input choices are experimental transcription only. See [measurements and review commands](../reports/phase-18/check-meaning.md). Separate silent replay and remote delivery gates are unchanged.
 
 ## 2026-12-23 UTC · Quiet speech capture
 
-The local microphone page now checks for changing energy and repeated waveform structure before submission. A bounded gain adjustment targets soft passages within loud phrases. [Browser evaluation and limits](reports/phase-18/quiet-capture.md) are separate from direct server recognition. No new model, automatic context, remote service or live delivery.
+The local microphone page now checks for changing energy and repeated waveform structure before submission. A bounded gain adjustment targets soft passages within loud phrases. [Browser evaluation and limits](../reports/phase-18/quiet-capture.md) are separate from direct server recognition. No new model, automatic context, remote service or live delivery.
