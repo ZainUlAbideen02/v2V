@@ -93,3 +93,7 @@ Treat numeric, time, currency, name and negation comparisons as tentative. Never
 Retain quiet capture, existing gain and Small greedy. [Fixing leading digital silence at 200 ms](reports/phase-18/recognition-quality.md) increased development and reserved word errors. Keep that transform in the offline study only.
 
 The installed decoder stops at 160 generated IDs for a configured limit of 320 and strips the end token. Allow one extra ID in a single forward call to distinguish a complete 160-token result from overflow. Ask for a repeat on overflow or malformed text. Preserve replay and the separate generated-voice check. Validate the effective limit again before changing backends.
+
+## 2026-12-27 UTC · Phase 18 readback
+
+Keep eSpeak NG as the default. Make each regional compact voice an explicit launch choice. [Matched generated speech](reports/phase-18/natural-voice.md) yielded fewer recognition errors overall with macOS, higher latency and some regressions. Require listening review before promotion. Preserve target text and check the returned samples on demand. Use one request-local completion guard for both microphone and generated speech, without modifying historical model adapters.

@@ -47,3 +47,7 @@ Coordinate before editing phase-18/conversation. Keep private/conversation-revie
 ## 2026-12-23 UTC · Phase 18 microphone fix
 
 The owner explicitly requested local microphone translation and readback. v2v.product now supports it after a deliberate Start action. Keep automated checks on generated media with output muted. Do not activate physical devices on the owner's behalf. Prior silent room restrictions still apply to --replay. See reports/phase-18/microphone.md.
+
+## 2026-12-27 UTC · Standing GitHub workflow
+
+For every completed V2V assignment, commit the intended code, tests and sanitized documentation on a dedicated task branch. Verify both origin destinations identify GitHub ZainUlAbideen02/v2V, fetch and compare history, inspect the full outgoing changes, push the task branch and verify its remote hash equals local HEAD. Stop and report mismatches or divergence. Never force-push, merge main automatically, deploy or release. This supersedes earlier local-only Git instructions. Keep prompts, user text, speech, traces, secrets and weights private.

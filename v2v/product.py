@@ -48,7 +48,10 @@ def main():
     parser.add_argument("--profile",choices=["tiny","small"])
     parser.add_argument("--replay", action="store_true", help="Run the prerecorded research client")
     parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--mac-voice", help="Exact target bindings, e.g. en=en-GB,es=es-ES (default eSpeak NG)")
     args=parser.parse_args()
+    if args.mac_voice is not None and args.replay:
+        parser.error("macOS voices are only available in microphone mode.")
     if not 0 <= args.port <= 65535 or (args.replay and args.port):
         parser.error("Use a valid local port in microphone mode only.")
     try:
@@ -60,6 +63,13 @@ def main():
             http=build(stack)
         else:
             from .microphone import build as mic_server
+            if args.mac_voice is not None:
+                import subprocess
+                from .native import Native
+                try:
+                    stack.native = Native(args.mac_voice)
+                except (ValueError, OSError, RuntimeError, subprocess.SubprocessError):
+                    parser.error("Check installed compact voices and target=locale bindings or omit --mac-voice for eSpeak NG.")
             http=mic_server(stack,args.port)
         try:
             print(f"http://127.0.0.1:{http.server_port}  •  Ctrl-C to stop",flush=True)
@@ -68,6 +78,9 @@ def main():
         finally:
             http.server_close()
             if args.replay: http.rooms.close()
-    finally:stack.close()
+    finally:
+        if hasattr(stack, "native"):
+            stack.native.close()
+        stack.close()
 
 if __name__=="__main__":main()

@@ -62,3 +62,16 @@ def test_mic_origin_limits_and_no_replay(stack):
         http.shutdown()
         worker.join()
         http.server_close()
+
+
+def test_selected_voice_failure_is_explicit_and_baseline_still_works(stack):
+    def fail(*args):
+        raise RuntimeError
+
+    raw = b"\x00\x10"*8000
+    stack.native = SimpleNamespace(labels={"es":"macOS · es-ES"}, render=fail)
+    assert "es" in microphone.languages(stack)["voices"]
+    result = microphone.interpret(stack, raw, "en", "es", True)
+    assert result["warning"] and "pcm" not in result and result["target"]
+    assert microphone.interpret(stack, raw, "en", "ur", True)["pcm"]
+    assert "warning" not in microphone.interpret(stack, raw, "en", "es", False)

@@ -1,7 +1,8 @@
 """One browser, local microphone phrases. No dataset, room, file or external service."""
 import base64
-from copy import copy
 import json
+import select
+import socket
 from uuid import uuid4
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -12,42 +13,26 @@ import numpy as np
 from .conversation import generation_loop
 from .profiles import translate
 from .meaning import Deferred, check
-from .whisper import Whisper
+from .complete import decode
 
 RATE = 16000
 LIMIT = RATE * 15 * 2
 
 
-class _IncompletePhrase(Exception):
-    pass
-
-
-class _ForwardDecoder:
-    """Request-local lookahead for the installed CTranslate2 Whisper decoder."""
-    def __init__(self, native):
-        self.native = native
-
-    def generate(self, *args, max_length, **kwargs):
-        # This backend returns at most max_length // 2 IDs and strips EOS.
-        # Allow one extra ID in this same pass to distinguish a valid phrase
-        # exactly at the old limit from a prefix which would keep going.
-        results = self.native.generate(*args, max_length=max_length+2, **kwargs)
-        if len(results[0].sequences_ids[0]) > max_length // 2:
-            raise _IncompletePhrase
-        return results
-
-
 def languages(stack):
     reg = stack.reg
     srcs = reg.codes["asr"] if reg.installed["asr"] else {}
+    native = getattr(stack, "native", None)
+    labels = native.labels if native else {}
     return {
+        "voiceLabels": labels,
         "routes": {src: sorted({src} | {dst for dst in reg.codes["mt"] if reg.leg(src, dst)})
                    for src in sorted(srcs)},
-        "voices": sorted(stack.voice.profiles),
+        "voices": sorted(set(stack.voice.profiles) | set(labels)),
     }
 
 
-def interpret(stack, raw, src, dst, speak):
+def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
     reg = stack.reg
     if not reg.installed["asr"] or src not in reg.codes["asr"] or (src != dst and not reg.leg(src, dst)):
         raise ValueError("Unsupported languages")
@@ -58,22 +43,22 @@ def interpret(stack, raw, src, dst, speak):
         return {"error": "No speech detected. Move closer to the microphone."}
     # Preserve headroom and boost low-level phrases without amplifying silence.
     x *= min(8., .9 / float(np.max(np.abs(x))))
-    model = stack.models[stack.default]
-    if isinstance(model, Whisper):
-        model = copy(model)
-        model.model = _ForwardDecoder(model.model)
-    try:
-        text, _ = model(x, reg.codes["asr"][src])
-    except _IncompletePhrase:
-        text = ""
-    text = text.strip()
-    if not text or "\ufffd" in text or generation_loop(text):
+    text, _ = decode(stack.models[stack.default], x, reg.codes["asr"][src])
+    if not text or generation_loop(text):
         return {"error": "I couldn't hear that clearly. Please repeat the phrase."}
     target = text if src == dst else translate(stack.mt, text, src, dst, retry=True)["text"]
     if not target or generation_loop(target):
         return {"source": text, "error": "Translation failed. Try a shorter phrase."}
     response = dict(id=uuid4().hex, src=src, dst=dst, source=text, target=target, speak=speak)
-    if speak and dst in stack.voice.profiles:
+    native = getattr(stack, "native", None)
+    if speak and native and dst in native.labels:
+        try:
+            pcm = native.render(dst, target, cancelled)
+            response.update(pcm=base64.b64encode(pcm).decode("ascii"), rate=22050,
+                            voice=native.labels[dst])
+        except (RuntimeError, ValueError):
+            response["warning"] = "Selected macOS voice unavailable. Showing text only."
+    elif speak and dst in stack.voice.profiles:
         try:
             pcm = bytearray()
             for packet, _, _ in stack.voice.chunks(dst, target, Event()):
@@ -134,6 +119,10 @@ def build(stack, port=0):
                 return self.reply(404, {})
             self.reply(200, *assets[self.path])
 
+        def disconnected(self):
+            return bool(select.select([self.connection], [], [], 0)[0]
+                        and not self.connection.recv(1, socket.MSG_PEEK))
+
         def do_POST(self):
             checking = self.path == "/check"
             mime = "application/json" if checking else "application/octet-stream"
@@ -159,7 +148,8 @@ def build(stack, port=0):
                     answer = check(stack, json.loads(data), translating.is_set)
                 else:
                     answer = interpret(stack, data, self.headers.get("X-Source"),
-                                       self.headers.get("X-Target"), self.headers["X-Speak"] == "1")
+                                       self.headers.get("X-Target"), self.headers["X-Speak"] == "1",
+                                       self.disconnected)
             except Deferred:
                 return self.reply(429, {"error": "Translation in progress. Check again shortly."})
             except (ValueError, TimeoutError, RecursionError):

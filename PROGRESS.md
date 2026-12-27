@@ -126,3 +126,9 @@ All 25 generated phrases at each level reached recognition and translation in th
 Reproduced the reviewer's 188/676 word edits on clean `608bab1`. Stabilizing exact leading silence at 200 ms increased edits to 191 on development speech and from 82 to 87 on the separate 144-word generated panel. Kept the existing quiet capture and single Small greedy pass. Confirmed a Vietnamese to Urdu translation was withheld for repetition after a name substitution.
 
 Added a microphone-only check for decoder overflow and malformed UTF-8. The final reviewer probe still measured 27.81% WER. Passed dependency checks, 315 ordinary tests, 14 real integrations, muted Chrome, all historical capture groups and verification of 17 journals. [Matched results and exact commands](reports/phase-18/recognition-quality.md). Local handoff only. Independent review pending.
+
+## 2026-12-27 UTC · Phase 18 local voice review
+
+Started from verified main at `dfc6890`. Reproduced the simulated Check meaning prefix failure and shared the one-pass completion guard. Added opt-in macOS readback with explicit locale bindings. [Measurements and exact commands](reports/phase-18/natural-voice.md) cover 14 matched multilingual scripts and nine browser pairs. Fewer word edits overall, higher synthesis and browser latency. Human listening pending.
+
+Dependency checks, 339 ordinary tests, 14 model integrations, one additional real Mac cancellation and restart test, both muted Chrome runs and 17 historical journals passed. The private player loaded all 28 clips paused. No physical devices, software installation or model downloads. No main merge or release.

@@ -7,7 +7,7 @@ import regex
 
 from .conversation import generation_loop
 from .profiles import translate
-from .whisper import Whisper
+from .complete import decode
 
 # 320 output phases per 441 input samples. A symmetric low-pass filter
 # removes frequencies above the new Nyquist limit without adding delay.
@@ -160,6 +160,8 @@ def changes(left, right, lang):
 
 def listen(stack, phrase, dst):
     if not phrase.get("pcm"):
+        if dst in getattr(getattr(stack, "native", None), "labels", {}):
+            return "", "Voice was off." if phrase.get("speak") is False else "Selected macOS voice unavailable."
         if dst not in stack.voice.profiles:
             return "", "No local voice for this language."
         return "", "Voice was off." if phrase.get("speak") is False else "No generated audio is available."
@@ -175,10 +177,9 @@ def listen(stack, phrase, dst):
         if np.max(np.abs(audio)) >= .003:
             model = stack.models[stack.default]
             # The decoder sees only audio and the exact target language.
-            opts = {"reject_cap": True} if isinstance(model, Whisper) else {}
-            heard, detected = model(audio, code, **opts)
+            heard, detected = decode(model, audio, code)
             if (detected == code and regex.search(r"[\p{L}\p{N}]", heard)
-                    and "�" not in heard and not generation_loop(heard)):
+                    and not generation_loop(heard)):
                 return heard.strip(), ""
     except (ValueError, TypeError, RuntimeError, TimeoutError, BufferError):
         pass

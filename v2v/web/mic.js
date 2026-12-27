@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id)
 const src = $("src"), dst = $("dst"), start = $("start"), voice = $("voice")
 const statusLine = $("status"), error = $("error"), level = $("level")
+let voiceLabels = {}
 let current = null, routes, voices, preferVoice = true, preferredTarget = "ur"
 const names = new Intl.DisplayNames(["en"], {type:"language"})
 function nameOf(code) {
@@ -19,7 +20,7 @@ function controls() {
   const hasVoice = voices.includes(dst.value)
   voice.disabled = busy || !hasVoice
   voice.checked = hasVoice && preferVoice
-  $("voiceText").textContent = hasVoice ? "Speak translations aloud" : "Text only · No local voice for this language"
+  $("voiceText").textContent = hasVoice ? "Speak translations aloud · " + (voiceLabels[dst.value] || "eSpeak NG") : "Text only · No local voice for this language"
   $("translatedLabel").textContent = nameOf(dst.value) +
     (src.value!==dst.value ? " translation" : routes[src.value].length===1 ? " transcript · experimental" : " transcript")
   start.textContent = busy ? "Stop microphone" : "Start microphone"
@@ -122,6 +123,7 @@ $("swap").onclick = () => {
 fetch("/languages").then(r=>r.json()).then(data=>{
   routes = data.routes
   voices = data.voices
+  voiceLabels = data.voiceLabels || {}
   options(src,Object.keys(routes),"en")
   for (const option of src.options)
     if (routes[option.value].length === 1) option.text += " · transcription only"

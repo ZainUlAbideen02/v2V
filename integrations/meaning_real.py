@@ -41,7 +41,11 @@ def test_forward_real_token_limit(stack):
     audio = synth(stack, src, script)
     model(audio, src)
     result = interpret(view, pcm(audio), src, src, False)
-    assert lengths == [160, 161]
+    raw = b"".join(p for p, _, _ in stack.voice.chunks(src, script, Event()))
+    answer = check(view, dict(id="a"*32, source=script, target=script, src=src, dst=src,
+                              rate=22050, pcm=base64.b64encode(raw).decode()))
+    assert lengths == [160, 161, 161]
+    assert answer["reason"] and not answer["heard"] and answer["back"] == script
     assert "error" in result and "source" not in result and "target" not in result
 
 

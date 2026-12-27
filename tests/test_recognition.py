@@ -47,7 +47,7 @@ def test_literal_checks_require_order_and_repetition():
     assert all(delta["new_miss_"+key] for key in checks)
 
 
-def phrase(ids, dst="en"):
+def phrase(ids, dst="en", checking=False):
     model = Whisper.__new__(Whisper)
     model.codes = {"en"}
     model.vocab = ["x", "y", "z"]
@@ -66,7 +66,13 @@ def phrase(ids, dst="en"):
     model.model = native = SimpleNamespace(generate=generate)
     reg = Registry({"en": "en"}, {"en": "en", "es": "es"}, {})
     stack = SimpleNamespace(reg=reg, default="small", models={"small": model})
-    result = interpret(stack, b"\x00\x10"*240000, "en", dst, False)
+    if checking:
+        import base64
+        from v2v.meaning import check
+        result = check(stack, dict(id="a"*32, src="en", dst=dst, source="test", target="test",
+                                   rate=22050, pcm=base64.b64encode(b"\x00\x10"*22050).decode()))
+    else:
+        result = interpret(stack, b"\x00\x10"*240000, "en", dst, False)
     assert len(calls) == 1 and model.model is native
     return result
 
@@ -74,7 +80,7 @@ def phrase(ids, dst="en"):
 LONG_IDS = np.random.default_rng(0).choice([0, 2], size=161).tolist()
 
 
-@pytest.mark.parametrize("ids", [LONG_IDS, [0, 1]])
+@pytest.mark.parametrize("ids", [LONG_IDS, [0, 1], [-1], [3]])
 @pytest.mark.parametrize("dst", ["en", "es"])
 def test_forward_withholds_partial_output(ids, dst):
     result = phrase(ids, dst)
@@ -89,3 +95,15 @@ def test_long_complete_output(length):
 def test_forward_keeps_unrelated_decoder_failures():
     with pytest.raises(ValueError, match="unsupported input"):
         phrase(None)
+
+
+@pytest.mark.parametrize("ids", [LONG_IDS, [0, 1], [-1], [3]])
+def test_voice_incomplete_falls_back(ids):
+    result = phrase(ids, checking=True)
+    assert result["reason"] and not result["heard"] and result["back"] == "test"
+
+
+@pytest.mark.parametrize("length", [159, 160])
+def test_voice_complete(length):
+    result = phrase(LONG_IDS[:length], checking=True)
+    assert not result["reason"] and len(result["heard"]) == length

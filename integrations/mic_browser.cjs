@@ -38,7 +38,7 @@ async function bufferStudy(p) {
 }
 
 async function check() {
-  const [url, rate] = process.argv.slice(2)
+  const [url, rate, backend] = process.argv.slice(2)
   assert.match(url, /^http:\/\/127\.0\.0\.1:\d+$/)
   const browser = await chromium.launch({channel:"chrome",args:[
     "--disable-background-networking","--mute-audio","--use-fake-device-for-media-stream"
@@ -172,6 +172,24 @@ async function check() {
     assert(!await p.isVisible("#meaning"))
     await p.selectOption("#src","en")
     assert.equal(await p.inputValue("#dst"),"ur")
+    const missing = await p.evaluate(()=>routes.en.find(code=>!voices.includes(code)))
+    assert(missing)
+    await p.selectOption("#dst",missing)
+    assert(await p.isDisabled("#voice") && /Text only/.test(await p.textContent("#voiceText")))
+    if (backend === "native") {
+      await p.selectOption("#dst","es")
+      assert(/macOS.*es-ES/.test(await p.textContent("#voiceText")))
+      await p.check("#voice")
+      await p.click("#start")
+      await p.waitForFunction(()=>window.outputs.length===3)
+      await p.click("#start")
+      await p.evaluate(()=>window.fixtureContext.close())
+      assert.match(results.at(-1).voice,/es-ES/)
+      await p.click("#check")
+      await p.waitForSelector("#meaning")
+      assert(verified.heard && !verified.reason)
+      assert(await p.evaluate(()=>window.outputs.length===3 && window.captures===3))
+    }
     await p.evaluate(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException("Denied","NotAllowedError")}})
     await p.click("#start")
     await p.waitForFunction(()=>document.querySelector("#error").textContent.includes("Allow microphone"))
