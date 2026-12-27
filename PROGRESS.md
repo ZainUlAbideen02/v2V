@@ -136,3 +136,9 @@ Dependency checks, 339 ordinary tests, 14 model integrations, one additional rea
 ## 2026-12-27 UTC · Phase 18 independent voice review
 
 Reproduced 71 versus 34 word edits in 14 generated pairs on 8caaca2. Passed 339 ordinary tests, 15 real integrations, native muted Chrome and 17 journal checks. Added aggregate-only paired direction and same-text diagnostics. The Urdu readback gap persisted with translation bypassed. [Evidence, sources and commands](reports/phase-18/voice-research.md). No model installation, device use or changes to product defaults.
+
+## 2026-12-27 UTC · Phase 18 neural upgrade trial
+
+Branched `phase-18/neural-upgrade` from `6ab943e`. With owner approval for both groups, installed isolated ONNX Runtime 1.32.0 and pinned QnVoice Urdu Matcha, KittenTTS 2 Mini INT8 and faster-whisper-large-v3-turbo (CTranslate2 MPS). Both IndicTrans2 checkpoints remained gated and untouched. Kept Small, M2M100 and eSpeak NG as defaults behind opt-in `--neural-voice` and `--turbo-for` flags.
+
+Matched generated-speech panel reduced word edits across all six languages (`327 → 166` of `549`), with Hindi cue flags rising (`2 → 4`) and muted Chrome warm p95 adding ~1.0 s (over the proposed 300 ms allowance). Same-text controls cut Urdu edits from `159 → 63` of `186` and English from `17 → 5` of `217`. Forward Turbo on Metal cut combined dev word edits from `188 → 109` of `676` (`ur → en` chrF2 `31.13 → 41.04`, `ur → vi` `27.64 → 35.59`), while regressing on small synthetic eSpeak Urdu fixtures. Passed dependency checks, `343` unit tests, `17` real integrations, both muted Chrome suites, `17` historical journals and live preview checks on `http://127.0.0.1:8820`. Human listening remains pending. [Full evidence and commands](reports/phase-18/neural-upgrade.md).

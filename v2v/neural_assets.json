@@ -1,0 +1,104 @@
+{
+  "urdu": {
+    "model": "CholoAsis/qnvoice-urdu-matcha-tts",
+    "revision": "9bb9af55cb2988e1faf8ff219246e22331d79fee",
+    "files": {
+      "Apache-2.0.txt": [
+        11358,
+        "d645695673349e3947e8e5ae42332d0ac3164cd7"
+      ],
+      "HiFiGAN-LICENSE.txt": [
+        1067,
+        "5afae394d6b37da0e12ba6b290d2512687f421ac"
+      ],
+      "LICENSE": [
+        621,
+        "2caa2d2a41a9d27f42f39083949c1f59f6397de6"
+      ],
+      "NOTICE": [
+        1202,
+        "b3441db936d4644595ef43e417208d35f9e05568"
+      ],
+      "urdu-acoustic.onnx": [
+        74203730,
+        "9c62abdac9c3c179c198a2aa89683246bd6c54e867b2c76d57fff198db5865f4"
+      ],
+      "urdu-vocabulary.json": [
+        3720,
+        "bf1556bb80b426e6373040fc31263f26aa1b7e17"
+      ],
+      "urdu-vocoder.onnx": [
+        55750124,
+        "0e30fbb72fd80e0b757ca7931a889a698887cefb1f7ed92deecbc3c28a4f2c55"
+      ]
+    }
+  },
+  "kitten": {
+    "model": "KittenML/kitten-tts-2-mini",
+    "revision": "8e89ae2a718ee4bb893c67d67657e520e6112faf",
+    "files": {
+      "config.json": [
+        18475,
+        "a2805144dd72f838c64ccb2bafb4449eb513ce41"
+      ],
+      "g2p/cmu_misaki_us.json": [
+        3418388,
+        "d7e24d3f5bd6647a5c0598b33265fc898b5007b7"
+      ],
+      "kitten_tts_2_mini.onnx": [
+        82711386,
+        "fa821c1cdd8f7fbfdbd5d1cae0a767673871d62696b85af7db059a9bd26b42d2"
+      ],
+      "vocab.json": [
+        1324,
+        "64891dbb22d8636107190c981aafc87a893b9d76"
+      ],
+      "voices_de.npz": [
+        6792294,
+        "b33f8c44a7f3968ed53aca31666bed9110d5ab0023a75dc69125f3e3218e9a9d"
+      ],
+      "voices_en.npz": [
+        5747328,
+        "5c18573d075f53f6f218c2056dfc84ad10e976e81e23d55e5a7a6adc6e9135a4"
+      ],
+      "voices_es.npz": [
+        6792300,
+        "3de943ddab5eeced04a42c732d39152802df01fd94f194181a7bc5bd60d52c3b"
+      ],
+      "voices_fr.npz": [
+        4179894,
+        "df2f679a9b3b73b6b3cf14003a782804db1a22985f68f3912859598249dcd79e"
+      ],
+      "voices_hi.npz": [
+        2089954,
+        "ce6d14445f10b16347daa9385f411d87f8cc73d989f5467c0fd975abdf906329"
+      ]
+    }
+  },
+  "turbo": {
+    "model": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+    "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "files": {
+      "config.json": [
+        2263,
+        "0351d1d6870005e865747b781b5d7c23ea0459cd"
+      ],
+      "model.bin": [
+        1617884929,
+        "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da"
+      ],
+      "preprocessor_config.json": [
+        340,
+        "931c77a740890c46365c7ae0c9d350ba3cca908f"
+      ],
+      "tokenizer.json": [
+        2710337,
+        "17456db595adc78a973f97d69d8cb50bc87c0b1c"
+      ],
+      "vocabulary.json": [
+        1068114,
+        "0adcd01e7c237205d593b707e66dd5d7bc785d2d"
+      ]
+    }
+  }
+}

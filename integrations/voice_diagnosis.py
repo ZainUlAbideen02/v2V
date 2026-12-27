@@ -65,13 +65,17 @@ if __name__ == "__main__":
     parser.add_argument("first")
     parser.add_argument("second")
     parser.add_argument("--mac-voice")
+    parser.add_argument("--neural-voice")
     args = parser.parse_args()
     with closing(Profiles("small")) as models:
-        if args.mac_voice:
+        if args.neural_voice:
+            from v2v.neural import Voices
+            models.native = Voices(args.neural_voice, args.mac_voice)
+        elif args.mac_voice:
             models.native = Native(args.mac_voice)
         try:
             evaluate(models, args.first, args.second)
             evaluate(models, args.second, args.first)
         finally:
-            if args.mac_voice:
+            if args.mac_voice or args.neural_voice:
                 models.native.close()

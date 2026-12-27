@@ -101,3 +101,9 @@ Keep eSpeak NG as the default. Make each regional compact voice an explicit laun
 ## 2026-12-27 UTC · Phase 18 voice research
 
 Prioritize separate recognition and voice comparisons. Preserve exact language selection and existing defaults pending matched evaluation. Use listener judgments alongside automatic checks. The [neural shortlist](reports/phase-18/voice-research.md) records untested candidates and distribution questions. No model adoption or release approval.
+
+## 2026-12-27 UTC · Phase 18 neural candidates
+
+Keep neural readback behind explicit per-target bindings. The [matched pilot](reports/phase-18/neural-upgrade.md) reduced generated-speech word edits in six languages, but Hindi cue flags increased and warm browser p95 missed the proposed allowance. Never silently switch speakers on failure. Keep pronunciation experiments outside the app. Require fluent review before promotion and resolve QnVoice speaker rights before any commercial use.
+
+Evaluate forward Turbo separately from the fixed Small generated-voice checker. Use the installed CTranslate2 Metal runtime with its own tokenizer, 128-band features and measured token guard. Preserve the existing direct translator. Both IndicTrans2 directions require separate access.

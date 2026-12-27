@@ -49,9 +49,13 @@ def main():
     parser.add_argument("--replay", action="store_true", help="Run the prerecorded research client")
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--mac-voice", help="Exact target bindings, e.g. en=en-GB,es=es-ES (default eSpeak NG)")
+    parser.add_argument("--neural-voice", help="Opt-in bindings, e.g. ur=matcha,en=en-US/Eleanor")
+    parser.add_argument("--turbo-for", help="Comma-separated exact forward ASR targets, e.g. ur,en")
     args=parser.parse_args()
-    if args.mac_voice is not None and args.replay:
-        parser.error("macOS voices are only available in microphone mode.")
+    if args.turbo_for is not None and (args.replay or args.profile == "tiny"):
+        parser.error("Turbo is a microphone-only comparison with Small.")
+    if (args.mac_voice is not None or args.neural_voice is not None) and args.replay:
+        parser.error("Voice bindings are only available in microphone mode.")
     if not 0 <= args.port <= 65535 or (args.replay and args.port):
         parser.error("Use a valid local port in microphone mode only.")
     try:
@@ -63,13 +67,24 @@ def main():
             http=build(stack)
         else:
             from .microphone import build as mic_server
-            if args.mac_voice is not None:
+            if args.mac_voice is not None or args.neural_voice is not None:
                 import subprocess
                 from .native import Native
                 try:
-                    stack.native = Native(args.mac_voice)
-                except (ValueError, OSError, RuntimeError, subprocess.SubprocessError):
-                    parser.error("Check installed compact voices and target=locale bindings or omit --mac-voice for eSpeak NG.")
+                    if args.neural_voice is not None:
+                        from .neural import Voices
+                        stack.native = Voices(args.neural_voice, args.mac_voice)
+                    else:
+                        stack.native = Native(args.mac_voice)
+                except (ValueError, OSError, RuntimeError, EOFError, subprocess.SubprocessError):
+                    parser.error("Check installed voice assets and exact bindings or omit voice options for eSpeak NG.")
+            if args.turbo_for is not None:
+                from .turbo import Turbo
+                stack.turbo_for = set(args.turbo_for.split(","))
+                stack.turbo = Turbo()
+                codes = stack.reg.codes["asr"]
+                if any(codes.get(k) not in stack.turbo.codes for k in stack.turbo_for):
+                    parser.error("Unsupported Turbo input language.")
             http=mic_server(stack,args.port)
         try:
             print(f"http://127.0.0.1:{http.server_port}  •  Ctrl-C to stop",flush=True)
@@ -79,6 +94,8 @@ def main():
             http.server_close()
             if args.replay: http.rooms.close()
     finally:
+        if hasattr(stack, "turbo"):
+            stack.turbo.close()
         if hasattr(stack, "native"):
             stack.native.close()
         stack.close()

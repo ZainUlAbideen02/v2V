@@ -43,7 +43,8 @@ def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
         return {"error": "No speech detected. Move closer to the microphone."}
     # Preserve headroom and boost low-level phrases without amplifying silence.
     x *= min(8., .9 / float(np.max(np.abs(x))))
-    text, _ = decode(stack.models[stack.default], x, reg.codes["asr"][src])
+    model = stack.turbo if src in getattr(stack, "turbo_for", ()) else stack.models[stack.default]
+    text, _ = decode(model, x, reg.codes["asr"][src])
     if not text or generation_loop(text):
         return {"error": "I couldn't hear that clearly. Please repeat the phrase."}
     target = text if src == dst else translate(stack.mt, text, src, dst, retry=True)["text"]
@@ -57,7 +58,7 @@ def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
             response.update(pcm=base64.b64encode(pcm).decode("ascii"), rate=22050,
                             voice=native.labels[dst])
         except (RuntimeError, ValueError):
-            response["warning"] = "Selected macOS voice unavailable. Showing text only."
+            response["warning"] = "Selected voice unavailable. Showing text only."
     elif speak and dst in stack.voice.profiles:
         try:
             pcm = bytearray()
