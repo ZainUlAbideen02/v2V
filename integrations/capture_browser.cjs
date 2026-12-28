@@ -21,7 +21,7 @@ async function main() {
           await page.route("**/*", route=>{
             const path = route.request().url()
             if (!path.startsWith(url+"/")) { external++; return route.abort() }
-            if (path===url+"/mic.js") return route.fulfill({body:script,contentType:"text/javascript"})
+            if (script && path===url+"/mic.js") return route.fulfill({body:script,contentType:"text/javascript"})
             return route.continue()
           })
           await page.goto(url)
@@ -33,7 +33,7 @@ async function main() {
       }
       const result = []
       for (const page of pages) {
-        result.push(await page.evaluate(async ({raw,rate,srcTag,dstTag,real,label})=>{
+        result.push(await page.evaluate(async ({raw,rate,srcTag,dstTag,real,label,diagnose})=>{
           const samples = new Float32Array(Uint8Array.fromBase64(raw).buffer)
           const step = rate / 50
           src.value = srcTag
@@ -48,8 +48,13 @@ async function main() {
           const original = submit, originalPlay = play, rows = []
           if (label) play = async (_, data)=>{
             if ((data.voice || "eSpeak NG")!==label) throw Error("Wrong engine")
+            const start = performance.now()
             const b = voiceBuffer(new OfflineAudioContext(1,1,22050),data)
-            if (!b.length || b.sampleRate!==22050 || !b.getChannelData(0).some(x=>Math.abs(x)>.01))
+            rows.at(-1).decode = performance.now()-start
+            rows.at(-1).seconds = b.duration
+            const request = performance.getEntriesByName(location.origin+"/phrase").at(-1)
+            if (request) rows.at(-1).transfer = request.responseEnd-request.responseStart
+            if (b.length*2!==atob(data.pcm).length || !b.length || b.sampleRate!==22050 || !b.getChannelData(0).some(x=>Math.abs(x)>.01))
               throw Error("Missing waveform")
             rows.at(-1).ready = performance.now()
             rows.at(-1).target = data.target
@@ -65,6 +70,10 @@ async function main() {
               pending = original(session,frames).then(()=>{
                 row.ms = performance.now()-t
                 if (label) {
+                  if (!row.ready && diagnose && $("error").textContent && !latest?.pcm) {
+                    row.failure = $("error").textContent
+                    return
+                  }
                   if (!row.ready) throw Error("Readback failed")
                   row.ready -= t
                 }
@@ -95,4 +104,4 @@ async function main() {
     await browser.close()
   }
 }
-main().catch(e=>{console.error("Capture harness failed",e.name);process.exitCode=1})
+main().catch(e=>{console.error("Capture harness failed",e.name);process.exit(1)})

@@ -117,3 +117,7 @@ Default pytest discovery starts in `tests/` to avoid collecting third-party runt
 ## 2026-12-27 UTC · Git attribution and historical verification
 
 The owner authorized a one-time replacement of main and four Phase 18 branch histories using explicit leases. Keep the normal no-force-push rule. Use the corrected snapshots with identical file trees for historical checks. Six journal references require temporary aliases inside an isolated Git directory while the original verifier runs. Preserve journal bytes and all digest checks. Other clones should fetch the corrected branches and reapply any unpublished work separately to avoid restoring obsolete history.
+
+## 2026-12-27 UTC · Phase 18 quality sprint
+
+Keep Small and eSpeak as defaults. Turbo improved reused read speech but worsened short generated Urdu and added latency. Wider translation search introduced a blank. Preserve direct greedy decoding and only retry otherwise rejected loops with a bounded, spelling-checked clause pass. Keep selected neural voices opt-in. Five ONNX threads and the CPU arena reduced warm inference time on this Mac. The delay gap and missing human judgments still block promotion. See the [quality report](../reports/phase-18/quality-sprint.md).

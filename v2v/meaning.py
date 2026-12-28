@@ -197,8 +197,7 @@ def check(stack, phrase, busy=lambda: False):
     ) or not regex.fullmatch("[0-9a-f]{32}", phrase["id"]):
         raise ValueError("Invalid result")
     src, dst = phrase["src"], phrase["dst"]
-    if (src not in stack.reg.codes["asr"] or not stack.reg.installed["asr"]
-            or (src != dst and not stack.reg.leg(src, dst))):
+    if not stack.reg.supports_phrase(src, dst):
         raise ValueError("Unsupported route")
     if busy():
         raise Deferred
