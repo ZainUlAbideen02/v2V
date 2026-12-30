@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-30 UTC · Phase 24 bilingual evaluation scaffold
+
+Started a bounded English↔Urdu quality milestone. Added a private manifest
+builder and evaluator with explicit human-review status, critical-category tags,
+and a 500-row/two-reviewer promotion gate. The initial local diagnostic contains
+20 rows (10 per direction) and is not evidence for model promotion. M2M100
+remains the default. See [Phase 24 evidence](../reports/phase-24/bilingual-evaluation.md).
+
 ## 2026-12-22 UTC · Inspection and setup
 
 - Verified the intended Mac workspace with pwd -P and ls -la. Only the private brief existed. No local or enclosing Git history. Checked git rev-parse, status, remote names and Git 2.54.0. Initialized with git init -b main and git switch -c phase-1/mac-baseline.
