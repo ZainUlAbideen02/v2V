@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-30 UTC · Phase 25 Urdu quality upgrade
+
+Built the larger quality workflow: a private 1,000-row bilingual reviewer queue,
+manifest validation, a two-way model promotion gate, and a consent-first
+12-hour/24-speaker Urdu speech collection plan. The queue currently has 20
+diagnostic rows and 980 unfilled slots; no model was promoted. See [Phase 25
+evidence](../reports/phase-25/urdu-quality-upgrade.md).
+
 ## 2026-12-30 UTC · Phase 24 bilingual evaluation scaffold
 
 Started a bounded English↔Urdu quality milestone. Added a private manifest
