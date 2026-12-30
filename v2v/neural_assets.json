@@ -100,5 +100,27 @@
         "0adcd01e7c237205d593b707e66dd5d7bc785d2d"
       ]
     }
+  },
+  "madlad": {
+    "model": "Nextcloud-AI/madlad400-3b-mt-ct2-int8",
+    "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+    "files": {
+      "config.json": [
+        224,
+        "582af3144634f98327a9c4c4187fd7aa034d7c7f"
+      ],
+      "model.bin": [
+        2950208329,
+        "77b9fd9ab97c1259d07089b5f854393dad81bc5fb5647d3f9a5d101c94f40daa"
+      ],
+      "shared_vocabulary.json": [
+        5477099,
+        "2a0954b3566298446fcd39a117e8a3a860bf525a"
+      ],
+      "spiece.model": [
+        4427844,
+        "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c"
+      ]
+    }
   }
 }

@@ -125,3 +125,7 @@ Keep Small and eSpeak as defaults. Turbo improved reused read speech but worsene
 ## 2026-12-30 UTC · Phase 19 speech checks
 
 Keep production defaults unchanged. Withhold readback for detected meaning conflicts and ask for a repeat on low-scoring Turbo input. Limit extra translation work to short negated quantities where a direct return route exists. Count these outcomes separately from spoken successes. Keep the existing translator while evaluating potential replacements. See [study limits](../reports/phase-19/README.md).
+
+## 2026-12-30 UTC · Translation model selection
+
+Keep M2M100 as the default and reverse translator. Trial the verified MADLAD-400 3B INT8 conversion for exact microphone directions with `--madlad-for`. The six preview directions improved on two small short-text panels. Longer English-to-Urdu text regressed and all candidate direction medians were slower. Keep speech recognition and voice selection independent. See the [model comparison](../reports/phase-19/madlad.md).

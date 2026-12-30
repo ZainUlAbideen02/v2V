@@ -1,8 +1,8 @@
 # Project context
 
-## Current app · 2026-12-27 UTC
+## Current app · 2026-12-30 UTC
 
-The [microphone app](../README.md) translates phrases on one Mac. Spoken input and output are selected separately. Whisper Small, M2M100 and eSpeak NG are the defaults. [Neural voices and Turbo](../reports/phase-18/neural-upgrade.md) are separate experiments. The two-client replay is a silent research tool. The goals below extend beyond the current app.
+The [microphone app](../README.md) translates phrases on one Mac. Spoken input and output are selected separately. Whisper Small, M2M100 and eSpeak NG are the defaults. [Neural voices and Turbo](../reports/phase-18/neural-upgrade.md) are separate experiments. The [MADLAD comparison](../reports/phase-19/madlad.md) optionally changes direct forward translation for explicitly selected directions. The two-client replay is a silent research tool. The goals below extend beyond the current app.
 
 V2V is a general-purpose multilingual communication engine. Each participant selects their spoken language and preferred listening language independently. Discover installed capabilities per stage, preserve regional and script variants and expose every reliable direction. No country, pair, fixed language count or English bridge defines the product. The historical inspiration and the local three-language pilot are examples only. Require explicit pivot selection, evidence per direction and transparent unsupported results.
 

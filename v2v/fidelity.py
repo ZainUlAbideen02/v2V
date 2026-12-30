@@ -96,7 +96,7 @@ def alternatives(mt, text, src, dst):
             yield candidate
 
 
-def check_instruction(stack, text, target, src, dst, cancelled):
+def check_instruction(stack, text, target, src, dst, cancelled, *, allow_alternatives=True):
     """Seek an exact lexical round trip for short negated quantities only."""
     tokens = comparable(text, src)
     if (src not in NEGATIONS or not negative(tokens, src) or digits(tokens).total() != 1
@@ -111,7 +111,7 @@ def check_instruction(stack, text, target, src, dst, cancelled):
     try:
         if not cancelled() and matches(target):
             return target, ""
-        if not cancelled():
+        if allow_alternatives and not cancelled():
             for other in alternatives(stack.mt, text, src, dst):
                 if cancelled():
                     break
