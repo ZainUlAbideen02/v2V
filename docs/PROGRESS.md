@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-30 UTC · Phase 26 quality pipeline architecture
+
+Added the model-agnostic quality pipeline with candidate provenance, conservative
+normalization, glossary scoring and safety decisions for risky output. It is
+available to microphone mode through the explicit `--quality-pipeline` flag and
+does not change the historical default. Full suite: 458 passed. See [Phase 26
+evidence](../reports/phase-26/quality-pipeline.md).
+
 ## 2026-12-30 UTC · Phase 25 Urdu quality upgrade
 
 Built the larger quality workflow: a private 1,000-row bilingual reviewer queue,

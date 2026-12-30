@@ -53,6 +53,8 @@ def main():
     parser.add_argument("--turbo-for", help="Comma-separated exact forward ASR targets, e.g. ur,en")
     parser.add_argument("--madlad-for", help="Exact direct microphone directions, e.g. en:ur,ur:en")
     parser.add_argument("--urdu-model", help="Optional local CTranslate2 Urdu checkpoint directory")
+    parser.add_argument("--quality-pipeline", action="store_true",
+                        help="Enable candidate normalization and conservative safety selection")
     args=parser.parse_args()
     if args.madlad_for is not None and args.replay:
         parser.error("MADLAD is available in microphone mode only.")
@@ -101,6 +103,9 @@ def main():
                     stack.madlad = Madlad(stack.reg, args.madlad_for)
                 except (ValueError, RuntimeError, OSError, ImportError):
                     parser.error("Check local MADLAD assets and exact source:target directions.")
+            if args.quality_pipeline:
+                from .quality_pipeline import QualityPipeline
+                stack.quality_pipeline = QualityPipeline()
             http=mic_server(stack,args.port)
         try:
             print(f"http://127.0.0.1:{http.server_port}  •  Ctrl-C to stop",flush=True)

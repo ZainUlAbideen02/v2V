@@ -16,6 +16,7 @@ from .profiles import translate
 from .meaning import Deferred, check, cues
 from .complete import decode
 from .fidelity import NEGATIONS, check_instruction, conflict
+from .quality_pipeline import Candidate, QualityPipeline
 
 RATE = 16000
 LIMIT = RATE * 15 * 2
@@ -114,6 +115,15 @@ def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
             target = recover_clauses(stack.mt, text, src, dst, cancelled)
     if not target or generation_loop(target):
         return {"source": text, "error": "Translation failed. Try a shorter phrase."}
+    quality = getattr(stack, "quality_pipeline", None)
+    if quality is not None:
+        decision = quality.translate(text, src, dst, [Candidate(
+            "madlad" if selected else "m2m100", target, 0.5)])
+        target = decision.text
+        if not decision.safe and decision.reasons:
+            return {"source": text, "target": target,
+                    "warning": "Please check the translation before using speech.",
+                    "withheld": decision.reasons[0], "speak": speak}
     reason = conflict(text, target, src, dst)
     if not reason and src != dst:
         target, reason = check_instruction(stack, text, target, src, dst, cancelled,
