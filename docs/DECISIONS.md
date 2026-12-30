@@ -142,3 +142,8 @@ experiment improved unseen-speaker WER and CER, but keep the checkpoint private
 and leave application defaults unchanged until CTranslate2 conversion, live
 microphone checks and a same-split Turbo comparison pass. Do not attempt speaker
 identification or voice cloning from Common Voice data. See [Phase 20 evidence](../reports/phase-20/urdu-training.md).
+
+The checkpoint now has a CTranslate2 float16 conversion and an explicit
+`--urdu-model` product option. Keep it opt-in: the recorded route smoke test
+passed, but no physical microphone was activated and a full same-split Turbo
+comparison is still required before promotion.

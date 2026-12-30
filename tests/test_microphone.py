@@ -147,6 +147,16 @@ def test_low_confidence_turbo_keeps_repeat_when_small_is_empty(stack):
     assert "repeat" in item["error"]
 
 
+def test_opt_in_urdu_checkpoint_is_selected_without_changing_other_languages(stack):
+    calls = []
+    stack.reg = Registry({"en": "en", "ur": "ur"}, {"en": "en", "ur": "ur"}, {"ur": "ur"})
+    stack.urdu_model = lambda wave, code: (calls.append(code) or ("آج موسم اچھا ہے۔", code))
+    item = microphone.interpret(stack, b"\x00\x10" * 8000, "ur", "ur", False)
+    assert item["recognizer"] == "urdu-finetuned"
+    assert item["source"] == "آج موسم اچھا ہے۔"
+    assert calls == ["ur"]
+
+
 def test_unresolved_translation_loop_never_reaches_voice(stack, monkeypatch):
     def repeat(*args, **kwargs):
         return {"text": "abcde " * 18, "attempts": [1, 2], "cap": True}

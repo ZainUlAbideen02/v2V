@@ -53,3 +53,17 @@ HF_HUB_DISABLE_XET=1 .venv/bin/python training/evaluate_whisper.py \
 The training and evaluation code is committed on the dedicated
 `phase-20/urdu-speaker-training` branch. The next gate is conversion and a
 side-by-side microphone benchmark; the current app defaults remain unchanged.
+
+## Conversion and application smoke test
+
+The checkpoint was converted to a private CTranslate2 float16 directory. A
+100-clip check through the converted Metal runtime measured WER 34.79% and CER
+11.17%, matching the Transformers check on the same clips (WER 34.90%, CER
+11.22%). The product now accepts an explicit `--urdu-model <directory>` option;
+without it, all existing defaults remain unchanged.
+
+A real held-out Urdu clip sent through the local microphone HTTP route returned a
+non-empty transcript with `recognizer: "urdu-finetuned"` and no error. This is a
+recorded-audio smoke test, not a physical microphone test; no device was
+activated. The full unit suite passed 445 tests. The converted model remains
+opt-in and has not replaced Turbo or the default Small model.

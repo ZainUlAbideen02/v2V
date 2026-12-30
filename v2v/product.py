@@ -52,6 +52,7 @@ def main():
     parser.add_argument("--neural-voice", help="Opt-in bindings, e.g. ur=matcha,en=en-US/Eleanor")
     parser.add_argument("--turbo-for", help="Comma-separated exact forward ASR targets, e.g. ur,en")
     parser.add_argument("--madlad-for", help="Exact direct microphone directions, e.g. en:ur,ur:en")
+    parser.add_argument("--urdu-model", help="Optional local CTranslate2 Urdu checkpoint directory")
     args=parser.parse_args()
     if args.madlad_for is not None and args.replay:
         parser.error("MADLAD is available in microphone mode only.")
@@ -70,6 +71,12 @@ def main():
             http=build(stack)
         else:
             from .microphone import build as mic_server
+            if args.urdu_model is not None:
+                from .urdu_model import UrduFineTuned
+                try:
+                    stack.urdu_model = UrduFineTuned(args.urdu_model)
+                except (ValueError, OSError, RuntimeError, ImportError):
+                    parser.error("Check the local Urdu checkpoint directory or omit --urdu-model.")
             if args.mac_voice is not None or args.neural_voice is not None:
                 import subprocess
                 from .native import Native
@@ -109,6 +116,8 @@ def main():
             stack.turbo.close()
         if hasattr(stack, "native"):
             stack.native.close()
+        if hasattr(stack, "urdu_model"):
+            stack.urdu_model.close()
         stack.close()
 
 if __name__=="__main__":main()

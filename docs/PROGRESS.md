@@ -181,3 +181,10 @@ multilingual Whisper Small fine-tuning reduced held-out WER from 44.97% to
 36.74% and CER from 18.03% to 13.40% on all 1,290 held-out clips. The checkpoint
 is private and not connected to product defaults. Conversion, live microphone
 testing and Turbo comparison remain pending. See [training evidence](../reports/phase-20/urdu-training.md).
+
+Converted the checkpoint to CTranslate2 float16 and added an explicit
+`--urdu-model` opt-in route. The converted model matched the Transformers check
+on 100 held-out clips (WER 34.79%, CER 11.17%), and a recorded held-out clip
+reached the local microphone endpoint with `recognizer: urdu-finetuned`.
+Physical microphone activation remains deliberately unperformed. All 445 unit
+tests passed; defaults remain unchanged. See the [updated evidence](../reports/phase-20/urdu-training.md).
