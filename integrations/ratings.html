@@ -1,0 +1,73 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>V2V · Private listening</title>
+<style>
+body{max-width:740px;margin:auto;padding:18px;color:#173832;background:#eff5f1;font:16px/1.5 system-ui}
+header{position:sticky;top:0;background:#eff5f1;padding:12px 0}
+article{padding:18px;margin:18px 0;border-radius:14px;background:white}
+label{display:inline-block;vertical-align:top;width:min(340px,100%);padding-bottom:10px}
+audio{display:block;width:96%}
+select,button,input{font:inherit;padding:5px;max-width:95%}
+button{background:#145a51;color:white;border:0;border-radius:6px;cursor:pointer}
+fieldset{min-width:0;border:0;padding:0}summary{cursor:pointer}
+</style>
+<h1>Private listening</h1>
+<p>Volunteer only. Choose one language you speak fluently. Play both clips manually.
+Note what you heard, especially names, amounts, corrections and missing words.
+Score each voice from 1 (poor) to 5 (excellent). Enter your preference before revealing the script.
+Then rate how well each clip conveyed that script. Flag missing speech, switched meaning and other critical errors.</p>
+<p>Bilingual volunteers can choose a language pair separately to compare source and translation.
+Save each sheet before leaving. Nothing is uploaded or saved automatically. Return the JSON privately to the owner without personal details.</p>
+<header><select id="language" aria-label="Review language"><!--options--></select>
+<button id="save">Save ratings</button> <span id="progress"></span></header>
+<!--rows-->
+<script>
+const picker = document.querySelector("#language")
+const active = () => document.getElementById(picker.value)
+function field(name, choices) {
+  const input = choices ? "<select required><option value=''>Choose</option>"+
+    choices.map(x=>"<option>"+x+"</option>").join("")+"</select>" : "<input maxlength='500'>"
+  return "<label>"+name+" "+input.replace(/^(<\w+)/,'$1 name="'+name+'"')+"</label>"
+}
+const scores = [1,2,3,4,5]
+const fidelity = side => field(side+" meaning", scores)+field(side+" critical error",["No","Yes","Unsure"])
+function update() {
+  const articles = [...active().querySelectorAll("article")]
+  const complete = articles.filter(a=>!a.querySelector(":invalid")).length
+  document.querySelector("#progress").textContent = complete+" / "+articles.length
+}
+for (const article of document.querySelectorAll("article")) {
+  const details = article.querySelector("details")
+  if (details) {
+    details.hidden = true
+    const blind = document.createElement("fieldset")
+    blind.innerHTML = ["Naturalness","Intelligibility","Pronunciation"].map(metric=>
+      field("A "+metric,scores)+field("B "+metric,scores)).join("")+
+      field("Heard A")+field("Heard B")+field("Preference",["A","B","Tie"])
+    details.before(blind)
+    blind.onchange = ()=>{ details.hidden = !!blind.querySelector(":invalid") }
+    details.querySelector("summary").onclick = ()=>{ blind.disabled = true }
+    details.insertAdjacentHTML("beforeend","<hr>"+fidelity("A")+fidelity("B")+field("Notes"))
+  } else article.insertAdjacentHTML("beforeend",fidelity("Translation")+field("Notes"))
+}
+picker.onchange = ()=>{
+  for(const section of document.querySelectorAll("section")) section.hidden = section!==active()
+  document.querySelectorAll("audio").forEach(a=>a.pause())
+  update()
+}
+document.addEventListener("change",update)
+picker.onchange()
+document.querySelector("#save").onclick = ()=>{
+  const rows = [...active().querySelectorAll("article")].map((a,i)=>({
+    i, complete:!a.querySelector(":invalid"),
+    ratings:Object.fromEntries([...a.querySelectorAll("[name]")].map(f=>[f.name,f.value]))
+  }))
+  const link = document.createElement("a")
+  link.download = "private-"+picker.value+"-"+Date.now()+".json"
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({language:picker.value,rows})],{type:"application/json"}))
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+</script>

@@ -152,3 +152,11 @@ The default unit run now covers the previous 343 tests, seven earlier replay and
 ## 2026-12-27 UTC · History repair
 
 Verified matching file trees across all 82 prior commits. The corrected cleanup snapshot includes the complete project and supersedes the conflicting older main. Retargeted historical source lookups to equivalent commits without changing measurements. Passed 351 tests and the Phase 6–11 review. A single-branch clone without the obsolete commits passed Phase 17 verification and all 17 Phase 18 journals.
+
+## 2026-12-27 UTC · Phase 18 quality sprint
+
+Verified the combined Turbo and voice preview in muted Chrome with generated media. The corrected browser run decoded 28/28 requested buffers. Added route and failure tests, shared microphone route validation and bounded recovery of rejected translation loops. The 373 unit tests and 17 real integrations passed. Faster neural rendering still misses the latency goal. Prepared 120 private blind comparisons across six languages. Listener and bilingual reviews remain pending. See the [quality sprint results](../reports/phase-18/quality-sprint.md).
+
+## 2026-12-28 UTC · Quality handoff
+
+The final paired run reproduced the development scores. The new recovery removed the generated English Turbo blank. Rechecked the eight selected voice labels, Urdu and Spanish audio and reverse results on the loopback preview. Ready for independent review.

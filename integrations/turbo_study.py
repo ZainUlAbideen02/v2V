@@ -1,4 +1,6 @@
 """Serial paired forward ASR with identical generated and development inputs."""
+import argparse
+from unittest.mock import patch
 from collections import defaultdict, Counter
 from contextlib import closing
 from copy import copy
@@ -35,6 +37,9 @@ def trials(stack):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--quality", action="store_true", help="Compare translation and cue changes")
+    args = parser.parse_args()
     with closing(Profiles("small")) as stack:
         start = perf_counter()
         with closing(Turbo()) as turbo:
@@ -42,18 +47,30 @@ def main():
             candidate = copy(stack)
             candidate.turbo = turbo
             candidate.turbo_for = set(stack.reg.codes["asr"])
+            print("eligible", len([k for k,v in stack.reg.codes["asr"].items() if v in turbo.codes]))
+            if args.quality:
+                from integrations.quality_mt import Comparisons
+                comparison = Comparisons(stack.mt)
+            rss = Counter()
             counts, times, pairs = defaultdict(Counter), defaultdict(list), defaultdict(list)
             for i,(group,src,script,x,directions) in enumerate(trials(stack)):
                 raw = pcm(x)
                 for j in (i%2, 1-i%2):
                     view = (stack,candidate)[j]
                     key = group, src, j
+                    mt_ms = []
+                    def timed(*args, **kwargs):
+                        result = translate(*args, **kwargs)
+                        mt_ms.append(result["elapsed"])
+                        return result
                     start = perf_counter()
                     try:
-                        item = interpret(view, raw, src, directions[0][0], False)
+                        with patch("v2v.microphone.translate", timed):
+                            item = interpret(view, raw, src, directions[0][0], False)
                     except (RuntimeError, ValueError):
                         item = {}
                     times[key].append(1000*(perf_counter()-start))
+                    rss[key] = max(rss[key], psutil.Process().memory_info().rss)
                     text = item.get("source","")
                     counts[key].update(score(script,text,src))
                     counts[key]["mt_blank"] += int(not item.get("target"))
@@ -62,14 +79,24 @@ def main():
                             continue
                         target = item.get("target","")
                         if k and text:
-                            target = translate(stack.mt,text,src,dst,retry=True)["text"]
+                            mt_ms.clear()
+                            target = timed(stack.mt,text,src,dst,retry=True)["text"]
+                        if args.quality:
+                            comparison.add(group, ("small","turbo")[j], src, dst, ref, target,
+                                           sum(mt_ms))
                         pairs[src,dst,j].append(("" if generation_loop(target) else target,ref))
+                if args.quality and group == "dev":
+                    for dst,ref in directions:
+                        comparison.compare(group, src, dst, script, ref, i)
                 if (i+1)%5 == 0:
                     print("cases",i+1,flush=True)
             for key,total in sorted(counts.items()):
-                print(key, dict(total), np.round(np.percentile(times[key],[50,95])))
+                print(key, dict(total), np.round(np.percentile(times[key],[50,95])), round(rss[key]/2**20))
             for key,data in sorted(pairs.items()):
                 print("chrF2",key,chrf(data))
+            if args.quality:
+                comparison.reserved()
+                comparison.report()
             print("RSS MiB",round(psutil.Process().memory_info().rss/2**20))
 
 

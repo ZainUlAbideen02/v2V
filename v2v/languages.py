@@ -61,6 +61,11 @@ class Registry:
         return (self.installed["mt"] and src in self.codes["mt"] and dst in self.codes["mt"]
                 and (self.edges is None or (src,dst) in self.edges))
 
+    def supports_phrase(self, src, dst):
+        """Microphone routes allow direct translation or transcription only."""
+        return (self.installed["asr"] and src in self.codes["asr"]
+                and (src == dst or self.leg(src, dst)))
+
     def route(self, source: str, target: str, pivot=None) -> dict:
         a,b = tag(source),tag(target)
         via = tag(pivot) if pivot else None

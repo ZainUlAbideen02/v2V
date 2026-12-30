@@ -121,6 +121,10 @@ async function check() {
     const outputs = await p.evaluate(()=>window.outputs)
     assert(/hello/i.test(outputs[0][0]) && /weather/i.test(outputs[1][0]))
     assert(outputs[0][1] !== outputs[1][1] && results[0].id !== results[1].id)
+    if (backend === "turbo") {
+      assert(results.every(r=>r.voice.startsWith("QnVoice") && r.rate===22050))
+      assert.notEqual(results[0].pcm, results[1].pcm)
+    }
     assert(outputs.every(([,text,sound])=>/\p{Script=Arabic}/u.test(text) && sound))
     await p.click("#start")
     assert(await p.evaluate(()=>window.trackStream.getTracks().every(t=>t.readyState==="ended")))

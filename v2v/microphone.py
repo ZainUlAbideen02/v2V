@@ -9,10 +9,11 @@ from pathlib import Path
 from threading import BoundedSemaphore, Event
 
 import numpy as np
+import regex
 
 from .conversation import generation_loop
 from .profiles import translate
-from .meaning import Deferred, check
+from .meaning import Deferred, check, cues
 from .complete import decode
 
 RATE = 16000
@@ -32,9 +33,41 @@ def languages(stack):
     }
 
 
+def recover_clauses(mt, text, src, dst, cancelled):
+    """Retry a rejected loop only for short, fully punctuated name corrections."""
+    end = r"[.!?؟۔。！？]"
+    if (not regex.search(end + r"$", text) or not regex.search(end + r"\s+", text)
+            or cues(text, src)["numbers"]):
+        return ""
+    parts = regex.split(r"(?<=[.!?؟۔。！？,،;；])\s+", text)
+    if len(parts) > 4:
+        return ""
+    # Require distinct, directly checkable spellings in separate clauses.
+    word = regex.compile(r"\p{L}[\p{L}\p{M}]*")
+    words = [word.findall(part) for part in parts]
+    if not all(words):
+        return ""
+    anchors = [[w for w in row[1:] if len(w) > 1 and w.istitle()] for row in words]
+    if sum(map(bool, anchors)) < 2 or len({w for group in anchors for w in group}) < 2:
+        return ""
+    outputs = []
+    for part, names in zip(parts, anchors):
+        if cancelled():
+            return ""
+        out = translate(mt, part, src, dst, retry=False)["text"]
+        tokens = word.findall(out)
+        target = cues(out, dst)
+        if (not tokens or generation_loop(out) or [w for w in tokens if w in names] != names
+                or target["numbers"] or any(cues(part, src)["negation"]) != any(target["negation"])):
+            return ""
+        outputs.append(out)
+    result = " ".join(outputs)
+    return "" if generation_loop(result) else result
+
+
 def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
     reg = stack.reg
-    if not reg.installed["asr"] or src not in reg.codes["asr"] or (src != dst and not reg.leg(src, dst)):
+    if not reg.supports_phrase(src, dst):
         raise ValueError("Unsupported languages")
     if not RATE // 5 * 2 <= len(raw) <= LIMIT or len(raw) % 2:
         raise ValueError("Invalid microphone segment")
@@ -48,7 +81,9 @@ def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
     if not text or generation_loop(text):
         return {"error": "I couldn't hear that clearly. Please repeat the phrase."}
     target = text if src == dst else translate(stack.mt, text, src, dst, retry=True)["text"]
-    if not target or generation_loop(target):
+    if generation_loop(target):
+        target = recover_clauses(stack.mt, text, src, dst, cancelled)
+    if not target:
         return {"source": text, "error": "Translation failed. Try a shorter phrase."}
     response = dict(id=uuid4().hex, src=src, dst=dst, source=text, target=target, speak=speak)
     native = getattr(stack, "native", None)

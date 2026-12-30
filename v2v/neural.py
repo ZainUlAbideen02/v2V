@@ -40,9 +40,9 @@ def urdu_parts(text, vocab):
 def session(path):
     import onnxruntime as ort
     options = ort.SessionOptions()
-    options.intra_op_num_threads = 3
+    options.intra_op_num_threads = 5
     options.inter_op_num_threads = 1
-    options.enable_cpu_mem_arena = False
+    options.enable_cpu_mem_arena = True
     options.log_severity_level = 3
     return ort.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
 
