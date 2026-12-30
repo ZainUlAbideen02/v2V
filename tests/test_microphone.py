@@ -117,6 +117,36 @@ def test_forward_turbo_does_not_change_audio_checker(stack):
     assert microphone.check(stack,item)["heard"] == "Positive"
 
 
+def test_low_confidence_turbo_uses_loaded_small_for_urdu(stack):
+    stack.reg = Registry({"en":"en", "ur":"ur"}, {"en":"en", "ur":"ur"}, {"ur":"ur"})
+    calls = []
+
+    def turbo(wave, code):
+        calls.append("turbo")
+        return "", code
+
+    def small(wave, code):
+        calls.append("small")
+        return "آج موسم بہت اچھا ہے۔", code
+
+    stack.turbo_for = {"ur"}
+    stack.turbo = turbo
+    stack.models["small"] = small
+    item = microphone.interpret(stack, b"\x00\x10" * 8000, "ur", "ur", False)
+    assert item["source"] == "آج موسم بہت اچھا ہے۔"
+    assert item["recognizer"] == "small-fallback"
+    assert calls == ["turbo", "small"]
+
+
+def test_low_confidence_turbo_keeps_repeat_when_small_is_empty(stack):
+    stack.reg = Registry({"en":"en", "ur":"ur"}, {"en":"en", "ur":"ur"}, {"ur":"ur"})
+    stack.turbo_for = {"ur"}
+    stack.turbo = lambda wave, code: ("", code)
+    stack.models["small"] = lambda wave, code: ("", code)
+    item = microphone.interpret(stack, b"\x00\x10" * 8000, "ur", "ur", False)
+    assert "repeat" in item["error"]
+
+
 def test_unresolved_translation_loop_never_reaches_voice(stack, monkeypatch):
     def repeat(*args, **kwargs):
         return {"text": "abcde " * 18, "attempts": [1, 2], "cap": True}
