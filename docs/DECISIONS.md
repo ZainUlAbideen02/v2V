@@ -129,3 +129,7 @@ Keep production defaults unchanged. Withhold readback for detected meaning confl
 ## 2026-12-30 UTC · Translation model selection
 
 Keep M2M100 as the default and reverse translator. Trial the verified MADLAD-400 3B INT8 conversion for exact microphone directions with `--madlad-for`. The six preview directions improved on two small short-text panels. Longer English-to-Urdu text regressed and all candidate direction medians were slower. Keep speech recognition and voice selection independent. See the [model comparison](../reports/phase-19/madlad.md).
+
+## 2026-12-30 UTC · Urdu recognition fallback
+
+Keep Turbo as the selected recognizer for its normal Urdu path. When Turbo rejects a low-confidence completion, run the already-loaded Small model once for Urdu. Use its transcript when it returns one, label the response `small-fallback`, and retain the repeat request when both fail. This preserves normal Turbo latency and avoids speaking an empty or low-confidence result. See the [recognition evidence](../reports/phase-19/urdu-recognition.md).

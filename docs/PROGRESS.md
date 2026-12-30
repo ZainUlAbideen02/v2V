@@ -168,3 +168,7 @@ Added checks for unreliable Turbo output, translation discrepancies and unsafe l
 ## 2026-12-30 UTC · Local MADLAD trial
 
 Verified four approved files in ignored storage and reused the installed runtime. Added explicit per-direction selection, checked 150 paired text translations and tested the local browser path with generated input. The [report](../reports/phase-19/madlad.md) separates clean-text evidence, speech limitations and timing. Keep the control and comparison previews separate.
+
+## 2026-12-30 UTC · Urdu recognition fallback
+
+Added a low-confidence Turbo fallback to the existing Small recognizer for Urdu. The normal Turbo path is unchanged. Focused tests, the full 444-test suite and the muted Turbo browser flow passed. The fallback improves selected generated low-confidence cases, while fresh human Urdu recordings remain unmeasured. See [recognition evidence](../reports/phase-19/urdu-recognition.md).

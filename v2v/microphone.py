@@ -81,8 +81,19 @@ def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
         return {"error": "No speech detected. Move closer to the microphone."}
     # Preserve headroom and boost low-level phrases without amplifying silence.
     x *= min(8., .9 / float(np.max(np.abs(x))))
-    model = stack.turbo if src in getattr(stack, "turbo_for", ()) else stack.models[stack.default]
+    turbo_selected = src in getattr(stack, "turbo_for", ())
+    model = stack.turbo if turbo_selected else stack.models[stack.default]
+    recognizer = "turbo" if turbo_selected else stack.default
     text, _ = decode(model, x, reg.codes["asr"][src])
+    # Turbo intentionally returns an empty transcript for low-confidence
+    # completions. Try the already-loaded Small model once for Urdu before
+    # asking the user to repeat. This keeps the normal Turbo path unchanged.
+    if not text and turbo_selected and src == "ur":
+        fallback = stack.models.get("small")
+        if fallback is not None:
+            text, _ = decode(fallback, x, reg.codes["asr"][src])
+            if text:
+                recognizer = "small-fallback"
     if not text or generation_loop(text):
         return {"error": "I couldn't hear that clearly. Please repeat the phrase."}
     madlad = getattr(stack, "madlad", None)
@@ -102,7 +113,8 @@ def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
     if not reason and src != dst:
         target, reason = check_instruction(stack, text, target, src, dst, cancelled,
                                            allow_alternatives=not selected)
-    response = dict(id=uuid4().hex, src=src, dst=dst, source=text, target=target, speak=speak)
+    response = dict(id=uuid4().hex, src=src, dst=dst, source=text, target=target,
+                    speak=speak, recognizer=recognizer)
     if src != dst:
         response["translator"] = "madlad" if selected else "m2m100"
     native = getattr(stack, "native", None)

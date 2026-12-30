@@ -61,7 +61,7 @@ def exercise(stack, http):
         assert run(raw=silence, rate=48000, srcTag="en", dstTag="ur", real=True) == [[]]
         cases = [ROUTES[1], ROUTES[6], FRESH[5], ROUTES[2], FRESH[6],
                  ("vi", "en", Path("private/sprint/vi.txt").read_text().strip()), ROUTES[3], FRESH[3]]
-        failures, held, repeats = [], [], []
+        failures, held, repeats, fallbacks = [], [], [], []
         for peak in (None, .006):
             for i,(src,dst,text) in enumerate(cases):
                 x = at_rate(speech(stack.voice, src, text), 48000)
@@ -76,14 +76,23 @@ def exercise(stack, http):
                     with patch.object(stack, "turbo_for", selected if candidate else set()):
                         rows, = run(raw=raw, rate=48000, srcTag=src, dstTag=dst, real=True,
                                     label=stack.native.labels[dst], diagnose=True)
-                    assert forward[before:] == [(stack.reg.codes["asr"][src], bool(candidate and src in selected))]
+                    expected = [(stack.reg.codes["asr"][src], bool(candidate and src in selected))]
+                    actual = forward[before:]
+                    assert actual == expected or (
+                        len(actual) == 2 and actual[0] == expected[0]
+                        and actual[1] == (stack.reg.codes["asr"][src], False)
+                    )
                     row, = rows
                     if len(rejected) > prior:
                         assert candidate and src in selected and rejected[-1] < -.8
-                        assert row.get("failure") == "I couldn't hear that clearly. Please repeat the phrase."
-                        assert "voice" not in stages and "mt" not in stages
-                        repeats.append((src,dst,peak,candidate))
-                        continue
+                        if row.get("recognizer") == "small-fallback":
+                            assert row.get("translated") and "voice" in stages
+                            fallbacks.append((src,dst,peak,candidate))
+                        else:
+                            assert row.get("failure") == "I couldn't hear that clearly. Please repeat the phrase."
+                            assert "voice" not in stages and "mt" not in stages
+                            repeats.append((src,dst,peak,candidate))
+                            continue
                     if "withheld" in row:
                         assert "voice" not in stages
                         held.append((src,dst,peak,candidate,row["withheld"]))
@@ -99,7 +108,8 @@ def exercise(stack, http):
                           round(row["ready"]+endpoint), flush=True)
         print("Explicit text-only warnings", held)
         print("Low-score repeat requests", repeats)
-        assert len(forward) == 31 and len(repeats) <= 4
+        print("Small fallback requests", fallbacks)
+        assert len(forward) == 31 + len(fallbacks) and len(repeats) <= 4
         assert len(held) <= 6
         assert all((src,dst,reason) in {("en","ur","date"), ("ur","en","date")}
                    for src,dst,_,_,reason in held), held
