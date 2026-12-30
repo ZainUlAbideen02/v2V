@@ -160,6 +160,8 @@ def changes(left, right, lang):
 
 def listen(stack, phrase, dst):
     if not phrase.get("pcm"):
+        if phrase.get("withheld") and phrase.get("speak"):
+            return "", "Audio withheld for a possible translation error."
         if dst in getattr(getattr(stack, "native", None), "labels", {}):
             return "", "Voice was off." if phrase.get("speak") is False else "Selected voice unavailable."
         if dst not in stack.voice.profiles:

@@ -160,3 +160,7 @@ Verified the combined Turbo and voice preview in muted Chrome with generated med
 ## 2026-12-28 UTC · Quality handoff
 
 The final paired run reproduced the development scores. The new recovery removed the generated English Turbo blank. Rechecked the eight selected voice labels, Urdu and Spanish audio and reverse results on the loopback preview. Ready for independent review.
+
+## 2026-12-30 UTC · Phase 19 local preview
+
+Added checks for unreliable Turbo output, translation discrepancies and unsafe loop retries. Exposed warnings through the existing interface. Tested muted generated input and verified both historical checkpoints. The optional preview adds German Turbo. Conversational accuracy and human preference remain unverified. See [evidence and reproduction](../reports/phase-19/README.md).

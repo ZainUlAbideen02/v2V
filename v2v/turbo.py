@@ -53,12 +53,15 @@ class Turbo:
         self.model = ct.models.Whisper(str(base), device=device,
             compute_type="float16" if device == "mps" else "int8_float32", intra_threads=4, inter_threads=1)
 
-    def generate(self, audio, lang, **opts):
+    def _result(self, audio, lang, **opts):
         if lang not in self.codes:
             raise ValueError("Unsupported Turbo language")
         prompt = ["<|startoftranscript|>", f"<|{lang}|>", "<|transcribe|>", "<|notimestamps|>"]
         x = self.ct.StorageView.from_array(features(audio))
-        return self.model.generate(x, [prompt], beam_size=1, max_length=448, **opts)[0].sequences_ids[0]
+        return self.model.generate(x, [prompt], beam_size=1, max_length=448, **opts)[0]
+
+    def generate(self, audio, lang, **opts):
+        return self._result(audio, lang, **opts).sequences_ids[0]
 
     def decode(self, ids):
         if len(ids) >= 224 or any(not 0 <= i < self.eos for i in ids):
@@ -66,8 +69,17 @@ class Turbo:
         text = "".join(self.vocab[i] for i in ids)
         return bytes(self.byte[c] for c in text).decode("utf-8", "replace").strip()
 
+    @staticmethod
+    def accept(result):
+        # Preview screening threshold, not a calibrated probability.
+        scores = result.scores
+        return len(scores) == 1 and np.isfinite(scores[0]) and scores[0] >= -0.8
+
     def __call__(self, audio, lang):
-        return self.decode(self.generate(audio, lang)), lang
+        result = self._result(audio, lang, return_scores=True)
+        if not self.accept(result):
+            return "", lang
+        return self.decode(result.sequences_ids[0]), lang
 
     def close(self):
         self.model.unload_model()

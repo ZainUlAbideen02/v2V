@@ -38,8 +38,18 @@ def exercise(stack, http):
             return result
         return call
 
+    rejected = []
+    accept = stack.turbo.accept
+
+    def record_score(result):
+        allowed = accept(result)
+        if not allowed:
+            rejected.append(result.scores[0])
+        return allowed
+
     selected = stack.turbo_for
-    with (patch.object(microphone, "decode", observe(microphone.decode, "asr", forward)),
+    with (patch.object(stack.turbo, "accept", record_score),
+          patch.object(microphone, "decode", observe(microphone.decode, "asr", forward)),
           patch.object(meaning, "decode", observe(meaning.decode, "reverse", reverse)),
           patch.object(microphone, "translate", observe(microphone.translate, "mt")),
           patch.object(stack.native, "render", observe(stack.native.render, "voice")),
@@ -51,7 +61,7 @@ def exercise(stack, http):
         assert run(raw=silence, rate=48000, srcTag="en", dstTag="ur", real=True) == [[]]
         cases = [ROUTES[1], ROUTES[6], FRESH[5], ROUTES[2], FRESH[6],
                  ("vi", "en", Path("private/sprint/vi.txt").read_text().strip()), ROUTES[3], FRESH[3]]
-        failures = []
+        failures, held, repeats = [], [], []
         for peak in (None, .006):
             for i,(src,dst,text) in enumerate(cases):
                 x = at_rate(speech(stack.voice, src, text), 48000)
@@ -61,12 +71,23 @@ def exercise(stack, http):
                 raw = base64.b64encode(np.pad(x, 48000).tobytes()).decode()
                 for candidate in ((i%2, 1-i%2) if src in selected else (1,)):
                     before = len(forward)
+                    prior = len(rejected)
                     stages.clear()
                     with patch.object(stack, "turbo_for", selected if candidate else set()):
                         rows, = run(raw=raw, rate=48000, srcTag=src, dstTag=dst, real=True,
                                     label=stack.native.labels[dst], diagnose=True)
                     assert forward[before:] == [(stack.reg.codes["asr"][src], bool(candidate and src in selected))]
                     row, = rows
+                    if len(rejected) > prior:
+                        assert candidate and src in selected and rejected[-1] < -.8
+                        assert row.get("failure") == "I couldn't hear that clearly. Please repeat the phrase."
+                        assert "voice" not in stages and "mt" not in stages
+                        repeats.append((src,dst,peak,candidate))
+                        continue
+                    if "withheld" in row:
+                        assert "voice" not in stages
+                        held.append((src,dst,peak,candidate,row["withheld"]))
+                        continue
                     if "failure" in row:
                         failures.append((src,dst,peak,candidate,row["failure"]))
                         continue
@@ -76,6 +97,12 @@ def exercise(stack, http):
                           round(row["ready"]-stages["server"]-row["decode"], 2),
                           round(row["transfer"], 2), round(row["decode"], 2), round(row["seconds"], 2),
                           round(row["ready"]+endpoint), flush=True)
+        print("Explicit text-only warnings", held)
+        print("Low-score repeat requests", repeats)
+        assert len(forward) == 31 and len(repeats) <= 4
+        assert len(held) <= 6
+        assert all((src,dst,reason) in {("en","ur","date"), ("ur","en","date")}
+                   for src,dst,_,_,reason in held), held
         assert not failures, failures
         print("Verified forward dispatch and Small reverse", len(forward), len(reverse))
 

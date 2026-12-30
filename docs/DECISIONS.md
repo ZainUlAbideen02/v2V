@@ -121,3 +121,7 @@ The owner authorized a one-time replacement of main and four Phase 18 branch his
 ## 2026-12-27 UTC · Phase 18 quality sprint
 
 Keep Small and eSpeak as defaults. Turbo improved reused read speech but worsened short generated Urdu and added latency. Wider translation search introduced a blank. Preserve direct greedy decoding and only retry otherwise rejected loops with a bounded, spelling-checked clause pass. Keep selected neural voices opt-in. Five ONNX threads and the CPU arena reduced warm inference time on this Mac. The delay gap and missing human judgments still block promotion. See the [quality report](../reports/phase-18/quality-sprint.md).
+
+## 2026-12-30 UTC · Phase 19 speech checks
+
+Keep production defaults unchanged. Withhold readback for detected meaning conflicts and ask for a repeat on low-scoring Turbo input. Limit extra translation work to short negated quantities where a direct return route exists. Count these outcomes separately from spoken successes. Keep the existing translator while evaluating potential replacements. See [study limits](../reports/phase-19/README.md).
