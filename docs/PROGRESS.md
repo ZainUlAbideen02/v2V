@@ -188,3 +188,13 @@ on 100 held-out clips (WER 34.79%, CER 11.17%), and a recorded held-out clip
 reached the local microphone endpoint with `recognizer: urdu-finetuned`.
 Physical microphone activation remains deliberately unperformed. All 445 unit
 tests passed; defaults remain unchanged. See the [updated evidence](../reports/phase-20/urdu-training.md).
+
+## 2026-12-30 UTC · Phase 21 Urdu same-split promotion gate
+
+Compared base Small, the Urdu-finetuned Small checkpoint and Large V3 Turbo on
+the same 1,290 unseen-speaker Urdu clips. Turbo measured 31.93% WER, 13.57% CER,
+1.17 s p50 and 1.41 s p95 local recognition latency, beating fine-tuned Small
+WER (36.74%) but returning 72 empty outputs (5.58%). This is a conditional pass:
+keep Turbo as the measured primary candidate, retain repeat/fallback behavior,
+and do not change product defaults until a fine-tuned fallback is tested on
+fresh consented microphone recordings. See [Phase 21 evidence](../reports/phase-21/urdu-same-split.md).
