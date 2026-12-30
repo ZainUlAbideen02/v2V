@@ -71,6 +71,40 @@ def recover_clauses(mt, text, src, dst, cancelled):
     return "" if generation_loop(result) else result
 
 
+def translate_text(stack, text, src, dst):
+    """Run real local engines and return the selected candidate plus provenance."""
+    if src == dst:
+        return text, "same-language", ""
+    quality = getattr(stack, "quality_pipeline", None)
+    madlad = getattr(stack, "madlad", None)
+    # Preserve the historical opt-in MADLAD path unless the quality pipeline is
+    # explicitly enabled; the bakeoff path is the only one that runs both engines.
+    if quality is None and madlad is not None and (src, dst) in madlad.routes:
+        try:
+            return madlad(text, src, dst), "madlad", ""
+        except (ValueError, RuntimeError, TimeoutError, BufferError):
+            return "", "madlad", "translation_failed"
+    candidates = []
+    try:
+        candidates.append(Candidate("m2m100", translate(stack.mt, text, src, dst, retry=True)["text"], .5))
+    except (ValueError, RuntimeError, TimeoutError, BufferError):
+        pass
+    if madlad is not None and (src, dst) in madlad.routes:
+        try:
+            candidates.append(Candidate("madlad", madlad(text, src, dst), .5))
+        except (ValueError, RuntimeError, TimeoutError, BufferError):
+            pass
+    if not candidates:
+        return "", "", "translation_failed"
+    if quality is not None:
+        decision = quality.translate(text, src, dst, candidates)
+        if not decision.safe:
+            return decision.text, decision.engine, decision.reasons[0] if decision.reasons else "review"
+        return decision.text, decision.engine, ""
+    chosen = candidates[-1] if candidates[-1].engine == "madlad" else candidates[0]
+    return chosen.text, chosen.engine, ""
+
+
 def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
     reg = stack.reg
     if not reg.supports_phrase(src, dst):
@@ -102,17 +136,10 @@ def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
                 break
     if not text or generation_loop(text):
         return {"error": "I couldn't hear that clearly. Please repeat the phrase."}
-    madlad = getattr(stack, "madlad", None)
-    selected = src != dst and madlad is not None and (src, dst) in madlad.routes
-    if selected:
-        try:
-            target = madlad(text, src, dst)
-        except (ValueError, RuntimeError, TimeoutError, BufferError):
-            return {"source": text, "error": "MADLAD translation failed. Try a shorter phrase."}
-    else:
-        target = text if src == dst else translate(stack.mt, text, src, dst, retry=True)["text"]
-        if generation_loop(target):
-            target = recover_clauses(stack.mt, text, src, dst, cancelled)
+    target, translator, pipeline_reason = translate_text(stack, text, src, dst)
+    selected = translator == "madlad"
+    if generation_loop(target):
+        target = recover_clauses(stack.mt, text, src, dst, cancelled)
     if not target or generation_loop(target):
         return {"source": text, "error": "Translation failed. Try a shorter phrase."}
     quality = getattr(stack, "quality_pipeline", None)
@@ -124,14 +151,14 @@ def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
             return {"source": text, "target": target,
                     "warning": "Please check the translation before using speech.",
                     "withheld": decision.reasons[0], "speak": speak}
-    reason = conflict(text, target, src, dst)
+    reason = pipeline_reason or conflict(text, target, src, dst)
     if not reason and src != dst:
         target, reason = check_instruction(stack, text, target, src, dst, cancelled,
                                            allow_alternatives=not selected)
     response = dict(id=uuid4().hex, src=src, dst=dst, source=text, target=target,
                     speak=speak, recognizer=recognizer)
     if src != dst:
-        response["translator"] = "madlad" if selected else "m2m100"
+        response["translator"] = translator
     native = getattr(stack, "native", None)
     if reason:
         response["warning"] = f"Please check the {reason}. Translation may be inaccurate."
@@ -213,11 +240,12 @@ def build(stack, port=0):
 
         def do_POST(self):
             checking = self.path == "/check"
-            mime = "application/json" if checking else "application/octet-stream"
+            text_request = self.path == "/text"
+            mime = "application/json" if checking or text_request else "application/octet-stream"
             if (self.headers.get("Host") != host or self.headers.get("Origin") != "http://" + host
-                    or self.path not in ("/phrase", "/check") or self.headers.get("Content-Type") != mime
+                    or self.path not in ("/phrase", "/check", "/text") or self.headers.get("Content-Type") != mime
                     or "Transfer-Encoding" in self.headers
-                    or (not checking and self.headers.get("X-Speak") not in ("0", "1"))):
+                    or (not checking and not text_request and self.headers.get("X-Speak") not in ("0", "1"))):
                 return self.reply(403, {})
             slot = checks if checking else live
             if not slot.acquire(blocking=False):
@@ -227,12 +255,25 @@ def build(stack, port=0):
             try:
                 size = int(self.headers.get("Content-Length", "0"))
                 # Up to 45 seconds of base64 PCM16 plus phrase metadata.
-                if not 0 < size <= (3_000_000 if checking else LIMIT):
+                if not 0 < size <= (3_000_000 if checking or text_request else LIMIT):
                     raise ValueError
                 data = self.rfile.read(size)
                 if len(data) != size:
                     raise ValueError
-                if checking:
+                if text_request:
+                    item = json.loads(data)
+                    src, dst, text = item.get("src"), item.get("dst"), item.get("source")
+                    if (not all(isinstance(x, str) and x.strip() for x in (src, dst, text))
+                            or len(text) > 4096 or not stack.reg.supports_phrase(src, dst)):
+                        raise ValueError
+                    target, translator, reason = translate_text(stack, text.strip(), src, dst)
+                    answer = {"id": uuid4().hex, "src": src, "dst": dst, "source": text.strip(),
+                              "target": target, "translator": translator}
+                    issue = reason or conflict(text, target, src, dst)
+                    if issue:
+                        answer["warning"] = "Please check this translation before using it."
+                        answer["withheld"] = issue
+                elif checking:
                     answer = check(stack, json.loads(data), translating.is_set)
                 else:
                     answer = interpret(stack, data, self.headers.get("X-Source"),

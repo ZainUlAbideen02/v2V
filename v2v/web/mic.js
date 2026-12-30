@@ -35,6 +35,8 @@ function clearResult() {
   for (const id of ["heard","translated","checking","back","kind","reason","caution",
                     "comparisonLabel","comparison","written","explainer","copyLabel"])
     $(id).textContent = ""
+  $("sourceEdit").value = ""
+  $("editStatus").textContent = ""
 }
 $("clear").onclick = clearResult
 function showCheck(item, data) {
@@ -103,6 +105,44 @@ $("copy").onclick = async () => {
       $("details").open = true
     }
   }
+}
+$("copyTranslation").onclick = async () => {
+  if (!latest?.target) return
+  try { await navigator.clipboard.writeText(latest.target); $("editStatus").textContent = "Translation copied." }
+  catch { $("editStatus").textContent = "Select the translation and copy it manually." }
+}
+$("exportResult").onclick = () => {
+  if (!latest) return
+  const blob = new Blob([JSON.stringify({source: latest.source, translation: latest.target,
+    source_language: latest.src, target_language: latest.dst}, null, 2)], {type:"application/json"})
+  const link = document.createElement("a")
+  link.href = URL.createObjectURL(blob); link.download = "v2v-translation.json"; link.click()
+  URL.revokeObjectURL(link.href)
+}
+$("retranslate").onclick = async () => {
+  const text = $("sourceEdit").value.trim()
+  if (!text) { $("editStatus").textContent = "Enter source text first."; return }
+  $("retranslate").disabled = true; $("editStatus").textContent = "Translating locally…"
+  try {
+    const response = await fetch("/text", {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({source:text, src:src.value, dst:dst.value})})
+    const data = await response.json()
+    if (!response.ok || !data.target) throw new Error()
+    latest = Object.freeze(data)
+    $("heard").textContent = data.source; $("translated").textContent = data.target
+    $("heard").lang = src.value; $("translated").lang = dst.value
+    $("editStatus").textContent = data.warning || ("Translated with " + data.translator + ".")
+    $("check").hidden = false
+  } catch { $("editStatus").textContent = "Couldn’t translate edited text locally." }
+  finally { $("retranslate").disabled = false }
+}
+$("saveCorrection").onclick = () => {
+  if (!latest || !$("sourceEdit").value.trim()) { $("editStatus").textContent = "Translate or edit a result first."; return }
+  const corrections = JSON.parse(localStorage.getItem("v2v-corrections") || "[]")
+  corrections.push({source:$("sourceEdit").value.trim(), translation:latest.target,
+    src:src.value, dst:dst.value, saved_at:new Date().toISOString()})
+  localStorage.setItem("v2v-corrections", JSON.stringify(corrections.slice(-100)))
+  $("editStatus").textContent = "Saved locally on this browser only."
 }
 function reset() {
   clearResult()
@@ -207,6 +247,7 @@ async function submit(s,frames) {
     }
     $("heard").lang = src.value
     $("heard").textContent = data.source || ""
+    $("sourceEdit").value = data.source || ""
     $("translated").lang = dst.value
     $("translated").textContent = data.target || ""
     if (data.error || !res.ok) error.textContent = data.error || "Translation failed."

@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-30 UTC · Phase 27 real candidates and focused frontend
+
+Connected the real local M2M100 and optional MADLAD candidates behind the quality
+pipeline, added engine provenance and a local text retranslation endpoint, and
+improved the frontend with editing, correction capture, copy and export. Full
+suite: 458 passed. See [Phase 27 evidence](../reports/phase-27/frontend-and-candidate-bakeoff.md).
+
 ## 2026-12-30 UTC · Phase 26 quality pipeline architecture
 
 Added the model-agnostic quality pipeline with candidate provenance, conservative

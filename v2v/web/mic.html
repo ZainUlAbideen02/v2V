@@ -26,6 +26,13 @@
 <article>
 <h2>What I heard</h2><p id="heard" dir="auto"></p>
 <h2 id="translatedLabel">Translation</h2><p id="translated" aria-live="polite" dir="auto"></p>
+<details id="editPanel">
+<summary>Edit and retranslate</summary>
+<label>Source text<textarea id="sourceEdit" rows="3" dir="auto"></textarea></label>
+<div class="actions"><button id="retranslate">Translate edited text</button><button id="saveCorrection">Save correction locally</button></div>
+<small id="editStatus" role="status"></small>
+</details>
+<div class="actions"><button id="copyTranslation">Copy translation</button><button id="exportResult">Export result</button></div>
 <button id="check" hidden>Check meaning</button>
 <small id="checking" role="status"></small>
 <section id="meaning" hidden aria-live="polite">
