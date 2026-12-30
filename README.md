@@ -15,6 +15,8 @@ On a prepared Mac, run this from the project root. For a fresh checkout, follow 
 3. Compare **What I heard** with what you said. **Check meaning** estimates the reply in your original language. It can miss mistakes. [How verification works](reports/phase-18/check-meaning.md)
 4. **Stop** releases the microphone and cancels queued speech. Use **Clear result** to remove the last result. Press Ctrl-C in the terminal to stop the server.
 
+If a [meaning check](reports/phase-19/README.md) flags a possible mistake, the app shows a warning and skips readback. A repeat request means the app could not get a reliable transcript. Check important details even when no warning appears.
+
 Audio stays local. Pasting copied text into an external service such as Google Translate shares that text with the service.
 
 ## Which version am I using?

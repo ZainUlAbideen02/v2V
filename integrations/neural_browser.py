@@ -30,7 +30,7 @@ def main():
                         x = x*(peak/max(abs(x)))
                     end = 51 + np.flatnonzero(abs(x) > max(abs(x))*.003)[-1]//960
                     raw = base64.b64encode(np.pad(x.astype("<f4"), 48000).tobytes()).decode()
-                    targets = []
+                    targets, held = [], []
                     for j in (i%2, 1-i%2):
                         run = preview if j else baseline
                         label = voices.labels[dst] if j else "eSpeak NG"
@@ -38,8 +38,14 @@ def main():
                         assert len(rows) == 1
                         row = rows[0]
                         targets.append(row["target"])
+                        held.append(row.get("withheld"))
+                        if held[-1]:
+                            assert held[-1] == "date" and (src,dst) in (("en","ur"),("ur","en"))
+                            continue
                         times[j].append(round(row["ready"] + 20*(row["end"]-end)))
-                    assert targets[0] == targets[1]
+                    assert targets[0] == targets[1] and held[0] == held[1]
+                    if held[0]:
+                        print("Excluded text-only pair", src, dst, peak, held[0])
                 print(peak, times, np.percentile(times,[50,95],axis=1), flush=True)
 
 

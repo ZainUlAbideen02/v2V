@@ -15,6 +15,7 @@ from .conversation import generation_loop
 from .profiles import translate
 from .meaning import Deferred, check, cues
 from .complete import decode
+from .fidelity import NEGATIONS, check_instruction, conflict
 
 RATE = 16000
 LIMIT = RATE * 15 * 2
@@ -36,7 +37,8 @@ def languages(stack):
 def recover_clauses(mt, text, src, dst, cancelled):
     """Retry a rejected loop only for short, fully punctuated name corrections."""
     end = r"[.!?؟۔。！？]"
-    if (not regex.search(end + r"$", text) or not regex.search(end + r"\s+", text)
+    if (src not in NEGATIONS or dst not in NEGATIONS
+            or not regex.search(end + r"$", text) or not regex.search(end + r"\s+", text)
             or cues(text, src)["numbers"]):
         return ""
     parts = regex.split(r"(?<=[.!?؟۔。！？,،;；])\s+", text)
@@ -48,7 +50,8 @@ def recover_clauses(mt, text, src, dst, cancelled):
     if not all(words):
         return ""
     anchors = [[w for w in row[1:] if len(w) > 1 and w.istitle()] for row in words]
-    if sum(map(bool, anchors)) < 2 or len({w for group in anchors for w in group}) < 2:
+    known = {w for group in anchors for w in group}
+    if sum(map(bool, anchors)) < 2 or len(known) < 2:
         return ""
     outputs = []
     for part, names in zip(parts, anchors):
@@ -57,8 +60,9 @@ def recover_clauses(mt, text, src, dst, cancelled):
         out = translate(mt, part, src, dst, retry=False)["text"]
         tokens = word.findall(out)
         target = cues(out, dst)
-        if (not tokens or generation_loop(out) or [w for w in tokens if w in names] != names
-                or target["numbers"] or any(cues(part, src)["negation"]) != any(target["negation"])):
+        if (not tokens or generation_loop(out) or [w for w in tokens if w in known] != names
+                or (names and len(tokens) == len(names)) or target["numbers"]
+                or conflict(part, out, src, dst)):
             return ""
         outputs.append(out)
     result = " ".join(outputs)
@@ -85,8 +89,17 @@ def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
         target = recover_clauses(stack.mt, text, src, dst, cancelled)
     if not target:
         return {"source": text, "error": "Translation failed. Try a shorter phrase."}
+    reason = conflict(text, target, src, dst)
+    if not reason and src != dst:
+        target, reason = check_instruction(stack, text, target, src, dst, cancelled)
     response = dict(id=uuid4().hex, src=src, dst=dst, source=text, target=target, speak=speak)
     native = getattr(stack, "native", None)
+    if reason:
+        response["warning"] = f"Please check the {reason}. Translation may be inaccurate."
+        if speak:
+            response["warning"] += " Audio withheld."
+        response["withheld"] = reason
+        return response
     if speak and native and dst in native.labels:
         try:
             pcm = native.render(dst, target, cancelled)

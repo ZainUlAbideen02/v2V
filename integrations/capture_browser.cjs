@@ -70,6 +70,13 @@ async function main() {
               pending = original(session,frames).then(()=>{
                 row.ms = performance.now()-t
                 if (label) {
+                  if (!row.ready && latest?.withheld && !latest.pcm && latest.target &&
+                      $("error").textContent.includes("Audio withheld.") &&
+                      $("translated").textContent === latest.target) {
+                    row.withheld = latest.withheld
+                    row.target = latest.target
+                    return
+                  }
                   if (!row.ready && diagnose && $("error").textContent && !latest?.pcm) {
                     row.failure = $("error").textContent
                     return
