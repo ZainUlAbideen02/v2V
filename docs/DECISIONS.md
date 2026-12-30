@@ -133,3 +133,12 @@ Keep M2M100 as the default and reverse translator. Trial the verified MADLAD-400
 ## 2026-12-30 UTC · Urdu recognition fallback
 
 Keep Turbo as the selected recognizer for its normal Urdu path. When Turbo rejects a low-confidence completion, run the already-loaded Small model once for Urdu. Use its transcript when it returns one, label the response `small-fallback`, and retain the repeat request when both fail. This preserves normal Turbo latency and avoids speaking an empty or low-confidence result. See the [recognition evidence](../reports/phase-19/urdu-recognition.md).
+
+## 2026-12-30 UTC · Urdu data and fine-tuning gate
+
+Use the CC0 Common Voice Urdu subset for the first consented-data experiment,
+with speaker-disjoint train and held-out partitions. The one-epoch Whisper Small
+experiment improved unseen-speaker WER and CER, but keep the checkpoint private
+and leave application defaults unchanged until CTranslate2 conversion, live
+microphone checks and a same-split Turbo comparison pass. Do not attempt speaker
+identification or voice cloning from Common Voice data. See [Phase 20 evidence](../reports/phase-20/urdu-training.md).
