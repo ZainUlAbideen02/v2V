@@ -51,7 +51,10 @@ def main():
     parser.add_argument("--mac-voice", help="Exact target bindings, e.g. en=en-GB,es=es-ES (default eSpeak NG)")
     parser.add_argument("--neural-voice", help="Opt-in bindings, e.g. ur=matcha,en=en-US/Eleanor")
     parser.add_argument("--turbo-for", help="Comma-separated exact forward ASR targets, e.g. ur,en")
+    parser.add_argument("--madlad-for", help="Exact direct microphone directions, e.g. en:ur,ur:en")
     args=parser.parse_args()
+    if args.madlad_for is not None and args.replay:
+        parser.error("MADLAD is available in microphone mode only.")
     if args.turbo_for is not None and (args.replay or args.profile == "tiny"):
         parser.error("Turbo is a microphone-only comparison with Small.")
     if (args.mac_voice is not None or args.neural_voice is not None) and args.replay:
@@ -85,6 +88,12 @@ def main():
                 codes = stack.reg.codes["asr"]
                 if any(codes.get(k) not in stack.turbo.codes for k in stack.turbo_for):
                     parser.error("Unsupported Turbo input language.")
+            if args.madlad_for is not None:
+                from .madlad import Madlad
+                try:
+                    stack.madlad = Madlad(stack.reg, args.madlad_for)
+                except (ValueError, RuntimeError, OSError, ImportError):
+                    parser.error("Check local MADLAD assets and exact source:target directions.")
             http=mic_server(stack,args.port)
         try:
             print(f"http://127.0.0.1:{http.server_port}  •  Ctrl-C to stop",flush=True)
@@ -94,6 +103,8 @@ def main():
             http.server_close()
             if args.replay: http.rooms.close()
     finally:
+        if hasattr(stack, "madlad"):
+            stack.madlad.close()
         if hasattr(stack, "turbo"):
             stack.turbo.close()
         if hasattr(stack, "native"):

@@ -23,6 +23,8 @@ Audio stays local. Pasting copied text into an external service such as Google T
 
 The default uses Whisper Small for recognition, M2M100 for translation and eSpeak NG for speech. The [neural preview](reports/phase-18/neural-upgrade.md#local-preview) has a separate launch command for six neural voices and two macOS voices. The Urdu voice is for research pending speaker clearance. Turbo recognition is a separate opt-in experiment. The prerecorded research demo requires `--replay`.
 
+On a prepared Mac, add `--madlad-for en:ur,ur:en` to try [MADLAD translation](reports/phase-19/madlad.md) in those two directions. Replace the example codes with exact supported pairs. Other pairs and reverse checks keep using M2M100.
+
 ## Where things live
 
 | Folder | Contents |

@@ -164,3 +164,7 @@ The final paired run reproduced the development scores. The new recovery removed
 ## 2026-12-30 UTC · Phase 19 local preview
 
 Added checks for unreliable Turbo output, translation discrepancies and unsafe loop retries. Exposed warnings through the existing interface. Tested muted generated input and verified both historical checkpoints. The optional preview adds German Turbo. Conversational accuracy and human preference remain unverified. See [evidence and reproduction](../reports/phase-19/README.md).
+
+## 2026-12-30 UTC · Local MADLAD trial
+
+Verified four approved files in ignored storage and reused the installed runtime. Added explicit per-direction selection, checked 150 paired text translations and tested the local browser path with generated input. The [report](../reports/phase-19/madlad.md) separates clean-text evidence, speech limitations and timing. Keep the control and comparison previews separate.

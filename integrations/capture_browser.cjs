@@ -69,6 +69,7 @@ async function main() {
               const t = performance.now()
               pending = original(session,frames).then(()=>{
                 row.ms = performance.now()-t
+                if (latest?.translator) row.translator = latest.translator
                 if (label) {
                   if (!row.ready && latest?.withheld && !latest.pcm && latest.target &&
                       $("error").textContent.includes("Audio withheld.") &&

@@ -28,6 +28,7 @@ def languages(stack):
     labels = native.labels if native else {}
     return {
         "voiceLabels": labels,
+        "madladRoutes": sorted(stack.madlad.routes) if hasattr(stack, "madlad") else [],
         "routes": {src: sorted({src} | {dst for dst in reg.codes["mt"] if reg.leg(src, dst)})
                    for src in sorted(srcs)},
         "voices": sorted(set(stack.voice.profiles) | set(labels)),
@@ -84,15 +85,26 @@ def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
     text, _ = decode(model, x, reg.codes["asr"][src])
     if not text or generation_loop(text):
         return {"error": "I couldn't hear that clearly. Please repeat the phrase."}
-    target = text if src == dst else translate(stack.mt, text, src, dst, retry=True)["text"]
-    if generation_loop(target):
-        target = recover_clauses(stack.mt, text, src, dst, cancelled)
-    if not target:
+    madlad = getattr(stack, "madlad", None)
+    selected = src != dst and madlad is not None and (src, dst) in madlad.routes
+    if selected:
+        try:
+            target = madlad(text, src, dst)
+        except (ValueError, RuntimeError, TimeoutError, BufferError):
+            return {"source": text, "error": "MADLAD translation failed. Try a shorter phrase."}
+    else:
+        target = text if src == dst else translate(stack.mt, text, src, dst, retry=True)["text"]
+        if generation_loop(target):
+            target = recover_clauses(stack.mt, text, src, dst, cancelled)
+    if not target or generation_loop(target):
         return {"source": text, "error": "Translation failed. Try a shorter phrase."}
     reason = conflict(text, target, src, dst)
     if not reason and src != dst:
-        target, reason = check_instruction(stack, text, target, src, dst, cancelled)
+        target, reason = check_instruction(stack, text, target, src, dst, cancelled,
+                                           allow_alternatives=not selected)
     response = dict(id=uuid4().hex, src=src, dst=dst, source=text, target=target, speak=speak)
+    if src != dst:
+        response["translator"] = "madlad" if selected else "m2m100"
     native = getattr(stack, "native", None)
     if reason:
         response["warning"] = f"Please check the {reason}. Translation may be inaccurate."
