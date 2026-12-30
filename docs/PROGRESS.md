@@ -198,3 +198,12 @@ WER (36.74%) but returning 72 empty outputs (5.58%). This is a conditional pass:
 keep Turbo as the measured primary candidate, retain repeat/fallback behavior,
 and do not change product defaults until a fine-tuned fallback is tested on
 fresh consented microphone recordings. See [Phase 21 evidence](../reports/phase-21/urdu-same-split.md).
+
+## 2026-12-30 UTC · Phase 22 English ↔ Urdu combined quality gate
+
+Compared the installed direct M2M100 and MADLAD engines on the existing local
+development panel. M2M100 measured chrF2 42.28 for English → Urdu and 44.12 for
+Urdu → English; MADLAD measured 40.64 and 63.25 respectively, but was roughly
+3–5× slower. Keep M2M100 as the global default. MADLAD is only a candidate for
+an Urdu → English preview after a new 500-sentence bilingual human evaluation
+and real microphone end-to-end check. See [Phase 22 evidence](../reports/phase-22/en-ur-combined-quality.md).
