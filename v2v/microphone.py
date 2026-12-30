@@ -82,8 +82,10 @@ def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
     # Preserve headroom and boost low-level phrases without amplifying silence.
     x *= min(8., .9 / float(np.max(np.abs(x))))
     turbo_selected = src in getattr(stack, "turbo_for", ())
-    model = stack.turbo if turbo_selected else stack.models[stack.default]
-    recognizer = "turbo" if turbo_selected else stack.default
+    urdu_selected = src == "ur" and hasattr(stack, "urdu_model") and not turbo_selected
+    model = (stack.turbo if turbo_selected else stack.urdu_model if urdu_selected
+             else stack.models[stack.default])
+    recognizer = "turbo" if turbo_selected else "urdu-finetuned" if urdu_selected else stack.default
     text, _ = decode(model, x, reg.codes["asr"][src])
     # Turbo intentionally returns an empty transcript for low-confidence
     # completions. Try the already-loaded Small model once for Urdu before

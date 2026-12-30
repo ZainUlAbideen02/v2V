@@ -172,3 +172,19 @@ Verified four approved files in ignored storage and reused the installed runtime
 ## 2026-12-30 UTC · Urdu recognition fallback
 
 Added a low-confidence Turbo fallback to the existing Small recognizer for Urdu. The normal Turbo path is unchanged. Focused tests, the full 444-test suite and the muted Turbo browser flow passed. The fallback improves selected generated low-confidence cases, while fresh human Urdu recordings remain unmeasured. See [recognition evidence](../reports/phase-19/urdu-recognition.md).
+
+## 2026-12-30 UTC · Phase 20 Urdu speaker-disjoint training
+
+Downloaded 10.08 hours of CC0 Common Voice Urdu audio (8,612 clips), preserving
+80 training speakers and 27 unseen held-out speakers. One full MPS epoch of
+multilingual Whisper Small fine-tuning reduced held-out WER from 44.97% to
+36.74% and CER from 18.03% to 13.40% on all 1,290 held-out clips. The checkpoint
+is private and not connected to product defaults. Conversion, live microphone
+testing and Turbo comparison remain pending. See [training evidence](../reports/phase-20/urdu-training.md).
+
+Converted the checkpoint to CTranslate2 float16 and added an explicit
+`--urdu-model` opt-in route. The converted model matched the Transformers check
+on 100 held-out clips (WER 34.79%, CER 11.17%), and a recorded held-out clip
+reached the local microphone endpoint with `recognizer: urdu-finetuned`.
+Physical microphone activation remains deliberately unperformed. All 445 unit
+tests passed; defaults remain unchanged. See the [updated evidence](../reports/phase-20/urdu-training.md).
