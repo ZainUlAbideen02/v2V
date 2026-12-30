@@ -88,14 +88,17 @@ def interpret(stack, raw, src, dst, speak, cancelled=lambda: False):
     recognizer = "turbo" if turbo_selected else "urdu-finetuned" if urdu_selected else stack.default
     text, _ = decode(model, x, reg.codes["asr"][src])
     # Turbo intentionally returns an empty transcript for low-confidence
-    # completions. Try the already-loaded Small model once for Urdu before
-    # asking the user to repeat. This keeps the normal Turbo path unchanged.
+    # completions. Try the opt-in fine-tuned Urdu model first, then Small.
     if not text and turbo_selected and src == "ur":
-        fallback = stack.models.get("small")
-        if fallback is not None:
+        fallbacks = (("urdu-finetuned-fallback", getattr(stack, "urdu_model", None)),
+                     ("small-fallback", stack.models.get("small")))
+        for label, fallback in fallbacks:
+            if fallback is None:
+                continue
             text, _ = decode(fallback, x, reg.codes["asr"][src])
             if text:
-                recognizer = "small-fallback"
+                recognizer = label
+                break
     if not text or generation_loop(text):
         return {"error": "I couldn't hear that clearly. Please repeat the phrase."}
     madlad = getattr(stack, "madlad", None)

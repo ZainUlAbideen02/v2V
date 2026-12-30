@@ -207,3 +207,10 @@ Urdu → English; MADLAD measured 40.64 and 63.25 respectively, but was roughly
 3–5× slower. Keep M2M100 as the global default. MADLAD is only a candidate for
 an Urdu → English preview after a new 500-sentence bilingual human evaluation
 and real microphone end-to-end check. See [Phase 22 evidence](../reports/phase-22/en-ur-combined-quality.md).
+
+## 2026-12-30 UTC · Phase 23 Urdu fine-tuned fallback
+
+When Turbo returns an empty Urdu transcript, the microphone route now tries the
+opt-in converted Urdu checkpoint before the existing Small fallback. The normal
+Turbo path and all product defaults remain unchanged. Added a regression for
+fallback ordering; 446 unit tests passed. See [Phase 23 evidence](../reports/phase-23/urdu-finetuned-fallback.md).

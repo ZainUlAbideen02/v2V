@@ -147,6 +147,19 @@ def test_low_confidence_turbo_keeps_repeat_when_small_is_empty(stack):
     assert "repeat" in item["error"]
 
 
+def test_low_confidence_turbo_prefers_opt_in_urdu_checkpoint(stack):
+    stack.reg = Registry({"en": "en", "ur": "ur"}, {"en": "en", "ur": "ur"}, {"ur": "ur"})
+    calls = []
+    stack.turbo_for = {"ur"}
+    stack.turbo = lambda wave, code: (calls.append("turbo") or ("", code))
+    stack.urdu_model = lambda wave, code: (calls.append("urdu") or ("آج موسم بہت اچھا ہے۔", code))
+    stack.models["small"] = lambda wave, code: (calls.append("small") or ("غلط fallback", code))
+    item = microphone.interpret(stack, b"\x00\x10" * 8000, "ur", "ur", False)
+    assert item["source"] == "آج موسم بہت اچھا ہے۔"
+    assert item["recognizer"] == "urdu-finetuned-fallback"
+    assert calls == ["turbo", "urdu"]
+
+
 def test_opt_in_urdu_checkpoint_is_selected_without_changing_other_languages(stack):
     calls = []
     stack.reg = Registry({"en": "en", "ur": "ur"}, {"en": "en", "ur": "ur"}, {"ur": "ur"})
